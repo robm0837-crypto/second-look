@@ -1,0 +1,12 @@
+{
+  "name": "second-look",
+  "version": "0.1.0",
+  "description": "An OpenClaw skill that helps older adults check whether a call, text or email is a scam, explained in plain words by a retired cop.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "scan": "node skills/second-look/scripts/scan.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

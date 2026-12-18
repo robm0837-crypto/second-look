@@ -1,0 +1,15 @@
+// Minimal ~/.openclaw/openclaw.json additions for Second Look.
+// Your model provider is set during `openclaw onboard`; nothing here needs a key.
+{
+  channels: {
+    telegram: {
+      enabled: true,
+      // Put the token from @BotFather here, or set TELEGRAM_BOT_TOKEN instead.
+      botToken: "<your-bot-token>",
+      // Only people you approve can talk to the bot.
+      dmPolicy: "pairing",
+      // Default "progress" shows a status line while the check runs, then
+      // sends the answer as one normal message. Good for the demo video.
+    },
+  },
+}

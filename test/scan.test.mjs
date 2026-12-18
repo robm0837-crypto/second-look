@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { scan, analyzeUrl, extractPhones, findRepeats, logResult, readHistory } from "../skills/second-look/scripts/scan.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const example = (name) => readFileSync(join(here, "..", "examples", name), "utf8");
+
+test("sheriff warrant + gift cards is RED with the police-payment combo", () => {
+  const r = scan(example("01-sheriff-warrant.txt"));
+  assert.equal(r.verdict, "RED");
+  assert.ok(r.flags.some((f) => f.id === "gift-cards"));
+  assert.ok(r.combos.some((c) => c.includes("never take payment")));
+  assert.deepEqual(r.phones, ["512-555-0187"]);
+});
+
+test("grandparent scam is RED and catches the secrecy ask", () => {
+  const r = scan(example("02-grandson-jail.txt"));
+  assert.equal(r.verdict, "RED");
+  assert.ok(r.flags.some((f) => f.id === "family-emergency"));
+  assert.ok(r.flags.some((f) => f.id === "secrecy"));
+});
+
+test("fake USPS link is flagged", () => {
+  const r = scan(example("03-usps-text.txt"));
+  assert.equal(r.verdict, "RED");
+  assert.ok(r.flags.some((f) => f.id === "suspicious-link"));
+});
+
+test("tech support with remote access is RED", () => {
+  assert.equal(scan(example("04-tech-support.txt")).verdict, "RED");
+});
+
+test("bank 'safe account' + code request is RED", () => {
+  assert.equal(scan(example("06-bank-fraud.txt")).verdict, "RED");
+});
+
+test("ordinary pharmacy reminder is GREEN", () => {
+  assert.equal(scan(example("05-real-pharmacy.txt")).verdict, "GREEN");
+});
+
+test("real brand domains are not flagged", () => {
+  assert.deepEqual(analyzeUrl("https://www.usps.com/track").problems, []);
+  assert.deepEqual(analyzeUrl("https://ssa.gov").problems, []);
+  assert.ok(analyzeUrl("http://paypal-secure-login.xyz").problems.length >= 2);
+  assert.ok(analyzeUrl("bit.ly/abc").problems.length >= 1);
+});
+
+test("phone numbers are normalized", () => {
+  assert.deepEqual(extractPhones("call 1-888-555-0142 or (210) 555 0199"), ["888-555-0142", "210-555-0199"]);
+});
+
+test("history remembers numbers from earlier checks", () => {
+  const path = join(mkdtempSync(join(tmpdir(), "sl-")), "history.jsonl");
+  const first = scan(example("01-sheriff-warrant.txt"));
+  logResult(path, "x", first);
+  const again = scan("Hi, please call me back at 512-555-0187");
+  const repeats = findRepeats(again, readHistory(path));
+  assert.equal(repeats.length, 1);
+  assert.equal(repeats[0].lastVerdict, "RED");
+});
