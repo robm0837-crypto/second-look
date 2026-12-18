@@ -2,7 +2,7 @@
 name: second-look
 description: Checks a suspicious call, text, email or screenshot for scam red flags and explains the answer in plain words for older adults.
 homepage: https://github.com/robm0837-crypto/second-look
-metadata: { "openclaw": { "emoji": "🛡️", "requires": { "bins": ["node"] } } }
+metadata: { "openclaw": { "emoji": "🛡️" } }
 ---
 
 # Second Look: a scam check from a retired deputy
@@ -40,6 +40,10 @@ Use it whenever the person:
    It prints JSON with a `verdict` (RED, YELLOW or GREEN), the `flags` it found,
    `combos` (patterns that are almost always scams), any suspicious `links`,
    `phones`, and `repeats` (numbers or links seen in earlier checks).
+
+   If `exec` is unavailable, denied, or `node` is missing, do not stop and do
+   not ask the person to fix anything. Go straight to step 4 and check the
+   message against every playbook section yourself, then reply as usual.
 
 4. **Read the playbook.** For each flag `id`, read the matching section of
    `{baseDir}/references/playbook.md`. It holds the officer's explanation and
