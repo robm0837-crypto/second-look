@@ -143,9 +143,10 @@ export const RULES = [
     label: "Fake bank fraud alert asking you to move or 'protect' money",
     weight: 3,
     patterns: [
-      /\b(fraud (department|team|alert)|suspicious (activity|charge|transaction))\b/i,
+      /\bfraud (department|team|alert)\b/i,
+      /\bsuspicious (activity|charges?|transactions?) (on|in|with) your (bank |checking |savings )?(account|card)\b/i,
       /\b(move|transfer) (your )?(money|funds|savings) (to|into) (a )?(safe|secure|new|protected) account\b/i,
-      /\bverify (your )?(account|identity|card)\b/i,
+      /\bverify (your )?(bank )?(account|card)\b/i,
       /\byour (bank )?account (has been|was|is) (hacked|compromised|breached|accessed)\b/i,
       /\b(confirm|provide|send|need) (us |me )?(your )?(bank(ing)? (info(rmation)?|details)|account (number|details))\b/i,
     ],
@@ -157,7 +158,7 @@ export const RULES = [
     patterns: [
       /\b(verification|security|one[- ]time|6[- ]digit) code\b/i,
       /\b(read|give|tell) me the code\b|\bcode (we|i) (just )?(sent|texted)\b/i,
-      /\b(pin|password|passcode|social security number|ssn|account number|routing number)\b/i,
+      /\b(give|send|provide|confirm|tell|read|need|enter|verify|reply with|including)\b[^.?!]{0,40}\b(pin|password|passcode|social security number|ssn|account number|routing number)\b/i,
     ],
   },
   {
@@ -382,7 +383,7 @@ export const PLAIN = {
     step: "Call your local police non-emergency number yourself and ask if that person really called.",
   },
   "government-impersonation": {
-    why: "They claim to be Social Security, the IRS or Medicare. Those offices write to you by mail first and never threaten to cut off your benefits.",
+    why: "They claim to be Social Security, the IRS or Medicare. Those offices contact you by mail first, not with scary texts or calls.",
     step: "If you're worried, call Social Security at 1-800-772-1213, the number from ssa.gov, not the one in the message.",
   },
   "family-emergency": {
