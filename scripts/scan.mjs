@@ -1,0 +1,402 @@
+#!/usr/bin/env node
+// Second Look: red-flag scanner for suspicious calls, texts and emails.
+//
+// Deterministic, offline, no dependencies. OpenClaw runs this through the
+// `exec` tool, then explains the result in plain language using the playbook.
+//
+// Usage:
+//   node scan.mjs --file <path-to-message.txt> [--log] [--history <path>]
+//   node scan.mjs --text "message text" [--log]
+//
+// Prints one JSON object to stdout.
+
+import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
+import { createHash } from "node:crypto";
+
+// ---------------------------------------------------------------------------
+// Red-flag rules. Each `id` matches a section in references/playbook.md.
+// weight: how strongly this alone points to a scam (1 = mild, 5 = near-certain)
+// ---------------------------------------------------------------------------
+export const RULES = [
+  {
+    id: "gift-cards",
+    label: "Asks for payment in gift cards",
+    weight: 5,
+    patterns: [
+      /\bgift ?cards?\b/i,
+      /\b(google ?play|apple|itunes|steam|target|walmart|amazon|ebay|vanilla)\s+(gift\s+)?cards?\b/i,
+      /\b(scratch|read me) (off )?the (numbers|code)s?\b/i,
+    ],
+  },
+  {
+    id: "crypto-wire-cash",
+    label: "Asks for crypto, wire transfer, payment app or cash pickup",
+    weight: 5,
+    patterns: [
+      /\b(bitcoin|crypto(currency)?|btc|usdt|tether)\b/i,
+      /\bbitcoin\s*atm\b|\bcrypto\s*(atm|kiosk)\b/i,
+      /\bwire (the )?(money|funds|transfer)\b|\bwestern union\b|\bmoneygram\b/i,
+      /\b(zelle|venmo|cash ?app)\b/i,
+      /\b(courier|driver|someone) (will|is going to|to) (come|pick ?up|collect)\b/i,
+      /\bcash in (an? )?(envelope|box|package)\b|\bmail (the )?cash\b/i,
+      /\bwithdraw (cash|money)\b/i,
+    ],
+  },
+  {
+    id: "arrest-warrant",
+    label: "Threatens arrest, a warrant, or jail",
+    weight: 5,
+    patterns: [
+      /\b(arrest|bench) warrant\b/i,
+      /\bwarrant (out )?for your arrest\b/i,
+      /\b(you will be|you'?ll be|be) (arrested|taken into custody|jailed)\b/i,
+      /\bmissed (your )?jury duty\b|\bfailure to appear\b/i,
+      /\bpay (a |the )?(fine|bond|bail) (now|today|immediately)\b/i,
+    ],
+  },
+  {
+    id: "law-enforcement-impersonation",
+    label: "Claims to be police, sheriff, a court or a federal agent",
+    weight: 3,
+    patterns: [
+      /\b(sheriff'?s? (office|department)|police department|deputy|sergeant|lieutenant|detective|officer)\b/i,
+      /\b(fbi|dea|u\.?s\.? marshals?|federal agent|homeland security|border patrol|interpol)\b/i,
+      /\b(clerk of (the )?court|district court|magistrate)\b/i,
+      /\bbadge (number|#)\b/i,
+    ],
+  },
+  {
+    id: "government-impersonation",
+    label: "Claims to be IRS, Social Security, Medicare or another agency",
+    weight: 3,
+    patterns: [
+      /\b(irs|internal revenue)\b/i,
+      /\bsocial security (administration|number (has been|is) (suspended|compromised|blocked))\b|\bssa\b/i,
+      /\bmedicare\b|\bmedicaid\b/i,
+      /\b(treasury department|ftc|federal trade commission|department of justice)\b/i,
+    ],
+  },
+  {
+    id: "family-emergency",
+    label: "Family member in trouble (the grandparent scam)",
+    weight: 4,
+    patterns: [
+      /\b(grandma|grandpa|grandmother|grandfather|nana|papa|granny)\b.*\b(it'?s me|help|jail|accident|trouble)\b/i,
+      /\bit'?s (me|your (grandson|granddaughter|grandchild|nephew|niece))\b/i,
+      /\b(your (grandson|granddaughter|son|daughter|nephew|niece)) (is|was|has been) (in jail|arrested|in an accident|in the hospital|detained)\b/i,
+      /\b(car accident|hit a pregnant|bail money|public defender)\b/i,
+      /\bi (lost|broke) my phone\b|\bthis is my new number\b/i,
+    ],
+  },
+  {
+    id: "secrecy",
+    label: "Tells you to keep it secret or not to hang up",
+    weight: 4,
+    patterns: [
+      /\b(don'?t|do not|please don'?t) (tell|call|contact) (anyone|anybody|mom|dad|my (mom|dad|parents)|your (family|kids|son|daughter|bank|husband|wife))\b/i,
+      /\b(keep (this|it) (secret|confidential|between us))\b/i,
+      /\bgag order\b/i,
+      /\b(stay|remain) on the (line|phone)\b|\b(don'?t|do not) hang up\b/i,
+      /\bif the (bank|teller) asks\b|\btell (them|the bank) it'?s for\b/i,
+    ],
+  },
+  {
+    id: "urgency",
+    label: "Pressure to act right now",
+    weight: 2,
+    patterns: [
+      /\b(immediately|right now|right away|urgent(ly)?|act now|final (notice|warning)|last chance)\b/i,
+      /\bwithin (the next )?\d+ (minutes|hours)\b|\b(today|tonight) only\b/i,
+      /\b(will be|is being) (suspended|closed|locked|terminated|cancell?ed)\b/i,
+    ],
+  },
+  {
+    id: "tech-support",
+    label: "Fake tech support or a computer virus warning",
+    weight: 4,
+    patterns: [
+      /\b(microsoft|apple|windows|norton|mcafee|geek squad) (support|security|technician|team)\b/i,
+      /\byour (computer|device|pc|ip address) (has been|is) (hacked|infected|compromised)\b/i,
+      /\b(virus|malware|trojan) (detected|found)\b/i,
+    ],
+  },
+  {
+    id: "remote-access",
+    label: "Wants to connect to your computer or phone remotely",
+    weight: 4,
+    patterns: [
+      /\b(anydesk|teamviewer|ultraviewer|remote access|logmein|screenconnect|quick ?assist)\b/i,
+      /\b(download|install) (this|an?) (app|program|software)\b/i,
+    ],
+  },
+  {
+    id: "bank-fraud-department",
+    label: "Fake bank fraud alert asking you to move or 'protect' money",
+    weight: 3,
+    patterns: [
+      /\b(fraud (department|team|alert)|suspicious (activity|charge|transaction))\b/i,
+      /\b(move|transfer) (your )?(money|funds|savings) (to|into) (a )?(safe|secure|new|protected) account\b/i,
+      /\bverify (your )?(account|identity|card)\b/i,
+    ],
+  },
+  {
+    id: "asks-for-codes-or-personal-info",
+    label: "Asks for a code, password, PIN or Social Security number",
+    weight: 4,
+    patterns: [
+      /\b(verification|security|one[- ]time|6[- ]digit) code\b/i,
+      /\b(read|give|tell) me the code\b|\bcode (we|i) (just )?(sent|texted)\b/i,
+      /\b(pin|password|passcode|social security number|ssn|account number|routing number)\b/i,
+    ],
+  },
+  {
+    id: "prize-lottery",
+    label: "You won a prize or lottery you never entered",
+    weight: 4,
+    patterns: [
+      /\b(you('ve| have)? won|winner|congratulations)\b.*\b(prize|lottery|sweepstakes|jackpot|\$\d)/i,
+      /\b(publishers clearing house|jamaican lottery|mega millions winner)\b/i,
+      /\b(processing|release|customs|tax) fee\b/i,
+    ],
+  },
+  {
+    id: "romance",
+    label: "Online sweetheart who needs money",
+    weight: 3,
+    patterns: [
+      /\b(my love|my darling|sweetheart|honey)\b.*\b(money|send|help|fee|ticket|stuck|customs)\b/i,
+      /\b(oil rig|deployed overseas|stationed abroad|peacekeeping)\b/i,
+      /\b(plane ticket|visa fee|customs fee) to (come )?(see|visit|meet) you\b/i,
+    ],
+  },
+  {
+    id: "delivery-toll-text",
+    label: "Package, toll or delivery text with a link",
+    weight: 2,
+    patterns: [
+      /\b(usps|ups|fedex|dhl|package|parcel|shipment)\b.*\b(unable to deliver|on hold|redeliver|address (issue|incomplete)|update)\b/i,
+      /\b(unpaid toll|toll (balance|violation)|e-?zpass|sunpass|txtag|ntta)\b/i,
+    ],
+  },
+];
+
+// Big brands that scammers imitate in web addresses.
+const BRANDS = [
+  "paypal", "amazon", "apple", "microsoft", "netflix", "chase", "wellsfargo",
+  "bankofamerica", "citi", "usps", "ups", "fedex", "irs", "ssa", "medicare",
+  "costco", "walmart", "zelle", "venmo", "geeksquad", "norton", "mcafee",
+];
+const SHORTENERS = [
+  "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly",
+  "rebrand.ly", "cutt.ly", "shorturl.at", "rb.gy", "t.ly",
+];
+const RISKY_TLDS = [
+  "xyz", "top", "icu", "click", "buzz", "info", "live", "shop", "online",
+  "site", "vip", "cc", "tk", "ml", "ga", "cf", "gq", "rest", "cfd", "sbs",
+];
+
+// ---------------------------------------------------------------------------
+
+export function extractUrls(text) {
+  const re = /\b((?:https?:\/\/|www\.)[^\s<>"')]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|us|gov|info|xyz|top|icu|click|buzz|live|shop|online|site|vip|cc|tk|ml|ga|cf|gq|ly|co|io|me|rest|cfd|sbs)(?:\/[^\s<>"')]*)?)/gi;
+  const out = new Set();
+  for (const m of text.matchAll(re)) out.add(m[1].replace(/[.,;:!?]+$/, ""));
+  return [...out];
+}
+
+export function hostOf(url) {
+  try {
+    const u = new URL(/^https?:\/\//i.test(url) ? url : `http://${url}`);
+    return u.hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+export function analyzeUrl(url) {
+  const host = hostOf(url);
+  const problems = [];
+  if (!host) return { url, host: null, problems: ["could not read this web address"] };
+  const labels = host.split(".");
+  const tld = labels.at(-1);
+  const registered = labels.slice(-2).join(".");
+  const squashed = host.replace(/[^a-z0-9]/g, "");
+
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) problems.push("uses a bare number address instead of a company name");
+  if (host.includes("xn--")) problems.push("uses look-alike foreign letters (punycode)");
+  if (SHORTENERS.includes(registered) || SHORTENERS.includes(host)) problems.push("is a link shortener that hides the real destination");
+  if (RISKY_TLDS.includes(tld)) problems.push(`ends in ".${tld}", which real banks and agencies almost never use`);
+  if (tld === "gov" && !/\.gov$/.test(host)) problems.push("pretends to be a government site");
+
+  for (const brand of BRANDS) {
+    const realDomain = new RegExp(`(^|\\.)${brand}\\.(com|gov|org|net)$`);
+    if (squashed.includes(brand) && !realDomain.test(host)) {
+      problems.push(`mentions "${brand}" but is not ${brand}'s real website`);
+      break;
+    }
+  }
+  if (labels.length >= 5) problems.push("has an unusually long chain of names, a common disguise");
+  if (/[0-9]/.test(labels.slice(0, -1).join("")) && /(secure|verify|login|account|update|support)/.test(host)) {
+    problems.push("mixes numbers with words like 'secure' or 'verify'");
+  }
+  return { url, host, problems };
+}
+
+export function extractPhones(text) {
+  const re = /(?:\+?1[\s.-]?)?\(?\b([2-9]\d{2})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})\b/g;
+  const out = new Set();
+  for (const m of text.matchAll(re)) out.add(`${m[1]}-${m[2]}-${m[3]}`);
+  return [...out];
+}
+
+export function scan(text) {
+  const matches = [];
+  for (const rule of RULES) {
+    const hits = [];
+    for (const p of rule.patterns) {
+      const m = text.match(p);
+      if (m) hits.push(m[0]);
+    }
+    if (hits.length) matches.push({ id: rule.id, label: rule.label, weight: rule.weight, evidence: [...new Set(hits)].slice(0, 3) });
+  }
+
+  const urls = extractUrls(text).map(analyzeUrl);
+  const badUrls = urls.filter((u) => u.problems.length);
+  if (badUrls.length) {
+    matches.push({
+      id: "suspicious-link",
+      label: "Contains a suspicious web link",
+      weight: 3,
+      evidence: badUrls.map((u) => `${u.host}: ${u.problems[0]}`).slice(0, 3),
+    });
+  }
+
+  let score = matches.reduce((s, m) => s + m.weight, 0);
+  const has = (id) => matches.some((m) => m.id === id);
+
+  // Combinations Rev saw again and again on the job are near-certain scams.
+  const combos = [];
+  if ((has("law-enforcement-impersonation") || has("government-impersonation")) && (has("gift-cards") || has("crypto-wire-cash"))) {
+    combos.push("Police, courts and government agencies never take payment by gift card, crypto, wire or cash pickup.");
+    score += 5;
+  }
+  if (has("family-emergency") && has("secrecy")) {
+    combos.push("A relative in trouble who begs you not to tell the family is the classic grandparent scam.");
+    score += 4;
+  }
+  if (has("arrest-warrant") && (has("gift-cards") || has("crypto-wire-cash") || has("urgency"))) {
+    combos.push("Nobody can pay off a warrant over the phone. Real warrants are handled in person at a courthouse.");
+    score += 4;
+  }
+  if (has("tech-support") && (has("remote-access") || has("asks-for-codes-or-personal-info") || has("crypto-wire-cash"))) {
+    combos.push("Real tech companies never call you first and never ask for money or codes to fix a virus.");
+    score += 3;
+  }
+
+  if (has("bank-fraud-department") && has("asks-for-codes-or-personal-info")) {
+    combos.push("Your bank will never ask you to read back a code or move money to a 'safe account'.");
+    score += 4;
+  }
+
+  const verdict = score >= 7 || matches.some((m) => m.weight >= 5) ? "RED" : score >= 3 ? "YELLOW" : "GREEN";
+
+  return {
+    verdict,
+    score,
+    flags: matches.sort((a, b) => b.weight - a.weight),
+    combos,
+    links: urls,
+    phones: extractPhones(text),
+    note:
+      verdict === "GREEN"
+        ? "No known scam patterns found. That does not prove it is safe; when in doubt, call the company using a number you already trust."
+        : undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// History: remembers phone numbers and web hosts from past checks so the
+// agent can say "this number has contacted you before."
+// ---------------------------------------------------------------------------
+
+export function defaultHistoryPath() {
+  return join(homedir(), ".openclaw", "workspace", "second-look", "history.jsonl");
+}
+
+export function readHistory(path) {
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => {
+      try { return JSON.parse(l); } catch { return null; }
+    })
+    .filter(Boolean);
+}
+
+export function findRepeats(result, history) {
+  const repeats = [];
+  const hosts = result.links.map((l) => l.host).filter(Boolean);
+  for (const phone of result.phones) {
+    const seen = history.filter((h) => (h.phones || []).includes(phone));
+    if (seen.length) repeats.push({ kind: "phone", value: phone, times: seen.length, lastVerdict: seen.at(-1).verdict, lastSeen: seen.at(-1).at });
+  }
+  for (const host of hosts) {
+    const seen = history.filter((h) => (h.hosts || []).includes(host));
+    if (seen.length) repeats.push({ kind: "link", value: host, times: seen.length, lastVerdict: seen.at(-1).verdict, lastSeen: seen.at(-1).at });
+  }
+  return repeats;
+}
+
+export function logResult(path, text, result) {
+  mkdirSync(dirname(path), { recursive: true });
+  const entry = {
+    at: new Date().toISOString(),
+    verdict: result.verdict,
+    score: result.score,
+    flags: result.flags.map((f) => f.id),
+    phones: result.phones,
+    hosts: result.links.map((l) => l.host).filter(Boolean),
+    // Store a fingerprint, not the message itself, to keep private details off disk.
+    fingerprint: createHash("sha256").update(text.trim().toLowerCase()).digest("hex").slice(0, 16),
+  };
+  appendFileSync(path, JSON.stringify(entry) + "\n");
+  return entry;
+}
+
+// ---------------------------------------------------------------------------
+
+function parseArgs(argv) {
+  const args = { log: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--file") args.file = argv[++i];
+    else if (a === "--text") args.text = argv[++i];
+    else if (a === "--history") args.history = argv[++i];
+    else if (a === "--log") args.log = true;
+    else if (a === "--help" || a === "-h") args.help = true;
+  }
+  return args;
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help || (!args.file && args.text === undefined)) {
+    console.error("usage: node scan.mjs --file <message.txt> [--log] [--history <path>]");
+    process.exit(args.help ? 0 : 2);
+  }
+  const text = args.file ? readFileSync(args.file, "utf8") : args.text;
+  const historyPath = args.history || defaultHistoryPath();
+  const result = scan(text);
+  result.repeats = findRepeats(result, readHistory(historyPath));
+  if (result.repeats.some((r) => r.lastVerdict === "RED") && result.verdict !== "RED") {
+    result.verdict = "RED";
+    result.combos.push("This number or link was flagged as a scam in an earlier check.");
+  }
+  if (args.log) logResult(historyPath, text, result);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+}
+
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("scan.mjs")) main();

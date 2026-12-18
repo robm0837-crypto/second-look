@@ -1,0 +1,10 @@
+{
+  "alertOnRed": true,
+  "contacts": [
+    {
+      "name": "Sarah (daughter)",
+      "channel": "telegram",
+      "target": "<Sarah's Telegram chat ID>"
+    }
+  ]
+}
