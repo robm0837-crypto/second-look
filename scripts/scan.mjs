@@ -74,6 +74,9 @@ export const RULES = [
     patterns: [
       /\b(irs|internal revenue)\b/i,
       /\bsocial security (administration|number (has been|is) (suspended|compromised|blocked))\b|\bssa\b/i,
+      /\b(social security|ssa)\b.*\b(benefits?|payments?|checks?) (will be |are being |have been )?(suspended|stopped|cut off|frozen|terminated|cancell?ed)\b/is,
+      /\b(benefits?|payments?) (will be |are being |have been )?(suspended|stopped|cut off|frozen)\b/i,
+      /\b(social security number|ssn) (was |has been |is )?(linked|connected|tied) to\b/i,
       /\bmedicare\b|\bmedicaid\b/i,
       /\b(treasury department|ftc|federal trade commission|department of justice)\b/i,
     ],
@@ -87,6 +90,8 @@ export const RULES = [
       /\bit'?s (me|your (grandson|granddaughter|grandchild|nephew|niece))\b/i,
       /\b(your (grandson|granddaughter|son|daughter|nephew|niece)) (is|was|has been) (in jail|arrested|in an accident|in the hospital|detained)\b/i,
       /\b(car accident|hit a pregnant|bail money|public defender)\b/i,
+      /\b(jail|arrested|detained|locked up)\b.*\b(mexico|canada|overseas|abroad|another country|foreign country|embassy)\b/is,
+      /\b(flight|ticket|plane) (back )?home\b/i,
       /\bi (lost|broke) my phone\b|\bthis is my new number\b/i,
     ],
   },
@@ -98,6 +103,7 @@ export const RULES = [
       /\b(don'?t|do not|please don'?t) (tell|call|contact) (anyone|anybody|mom|dad|my (mom|dad|parents)|your (family|kids|son|daughter|bank|husband|wife))\b/i,
       /\b(keep (this|it) (secret|confidential|between us))\b/i,
       /\bgag order\b/i,
+      /\bnot to tell (his|her|their|your|my) (parents|mom|dad|mother|father|family|wife|husband)\b/i,
       /\b(stay|remain) on the (line|phone)\b|\b(don'?t|do not) hang up\b/i,
       /\bif the (bank|teller) asks\b|\btell (them|the bank) it'?s for\b/i,
     ],
@@ -139,6 +145,8 @@ export const RULES = [
       /\b(fraud (department|team|alert)|suspicious (activity|charge|transaction))\b/i,
       /\b(move|transfer) (your )?(money|funds|savings) (to|into) (a )?(safe|secure|new|protected) account\b/i,
       /\bverify (your )?(account|identity|card)\b/i,
+      /\byour (bank )?account (has been|was|is) (hacked|compromised|breached|accessed)\b/i,
+      /\b(confirm|provide|send|need) (us |me )?(your )?(bank(ing)? (info(rmation)?|details)|account (number|details))\b/i,
     ],
   },
   {
@@ -172,6 +180,17 @@ export const RULES = [
     ],
   },
   {
+    id: "subscription-expiring",
+    label: "Says a subscription is expiring and wants your payment info",
+    weight: 3,
+    patterns: [
+      /\b(amazon prime|prime (membership|video)|paramount\+?|netflix|hulu|disney\+?|spotify|peacock|max|youtube (tv|premium)|norton|mcafee|geek squad)\b.*\b(expir|suspend|renew|cancel|on hold|declined|failed|billing)/is,
+      /\b(membership|subscription|account) (will |is about to |has )?(expire|expired|be suspended|be cancell?ed|be put on hold)\b/i,
+      /\b(update|confirm|verify) (your )?(payment|billing|card) (info(rmation)?|details|method)\b/i,
+      /\b(auto[- ]?renew(al|ed)?|renewal) (of|for|charge)\b/i,
+    ],
+  },
+  {
     id: "delivery-toll-text",
     label: "Package, toll or delivery text with a link",
     weight: 2,
@@ -187,7 +206,17 @@ const BRANDS = [
   "paypal", "amazon", "apple", "microsoft", "netflix", "chase", "wellsfargo",
   "bankofamerica", "citi", "usps", "ups", "fedex", "irs", "ssa", "medicare",
   "costco", "walmart", "zelle", "venmo", "geeksquad", "norton", "mcafee",
+  "paramount", "hulu", "disney", "spotify", "primevideo", "socialsecurity",
 ];
+// Real sites whose names don't follow the brand.com pattern.
+const OFFICIAL = new Set([
+  "paramountplus.com", "disneyplus.com", "primevideo.com", "socialsecurity.gov",
+  "bankofamerica.com", "wellsfargo.com", "chase.com", "citi.com", "citibank.com",
+  "usps.com", "ups.com", "fedex.com", "irs.gov", "ssa.gov", "medicare.gov",
+  "amazon.com", "apple.com", "icloud.com", "microsoft.com", "live.com", "outlook.com",
+  "paypal.com", "netflix.com", "hulu.com", "spotify.com", "zellepay.com", "venmo.com",
+  "costco.com", "walmart.com", "geeksquad.com", "bestbuy.com", "norton.com", "mcafee.com",
+]);
 const SHORTENERS = [
   "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly",
   "rebrand.ly", "cutt.ly", "shorturl.at", "rb.gy", "t.ly",
@@ -222,7 +251,7 @@ export function analyzeUrl(url) {
   const labels = host.split(".");
   const tld = labels.at(-1);
   const registered = labels.slice(-2).join(".");
-  const squashed = host.replace(/[^a-z0-9]/g, "");
+  const tokens = host.split(/[.-]/);
 
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) problems.push("uses a bare number address instead of a company name");
   if (host.includes("xn--")) problems.push("uses look-alike foreign letters (punycode)");
@@ -232,7 +261,8 @@ export function analyzeUrl(url) {
 
   for (const brand of BRANDS) {
     const realDomain = new RegExp(`(^|\\.)${brand}\\.(com|gov|org|net)$`);
-    if (squashed.includes(brand) && !realDomain.test(host)) {
+    const mentions = tokens.some((t) => t === brand || (brand.length >= 5 && (t.startsWith(brand) || t.endsWith(brand))));
+    if (mentions && !realDomain.test(host) && !OFFICIAL.has(registered)) {
       problems.push(`mentions "${brand}" but is not ${brand}'s real website`);
       break;
     }
@@ -295,6 +325,18 @@ export function scan(text) {
     score += 3;
   }
 
+  if (has("subscription-expiring") && has("suspicious-link")) {
+    combos.push("A 'your subscription is expiring' message with a link that isn't the company's real website is a trap to steal your card or bank details.");
+    score += 4;
+  }
+  if (has("government-impersonation") && (has("urgency") || has("asks-for-codes-or-personal-info") || has("arrest-warrant"))) {
+    combos.push("Social Security and other agencies never threaten to cut off your benefits by phone, text or email.");
+    score += 4;
+  }
+  if (has("family-emergency") && (has("gift-cards") || has("crypto-wire-cash"))) {
+    combos.push("A grandchild in jail who needs gift cards or a wire for bail is one of the most common scams there is.");
+    score += 4;
+  }
   if (has("bank-fraud-department") && has("asks-for-codes-or-personal-info")) {
     combos.push("Your bank will never ask you to read back a code or move money to a 'safe account'.");
     score += 4;
