@@ -75,30 +75,33 @@ You need a Telegram account and a model provider. This project was built and
 demoed with **Google Gemini 3.5 Flash-Lite** using a free
 [Google AI Studio](https://aistudio.google.com/apikey) API key.
 
-### Windows 10/11
+### Windows 10/11 (PowerShell)
 
-1. **Install OpenClaw.** Download and run the
-   [Windows Hub installer](https://github.com/openclaw/openclaw-windows-node/releases/latest),
-   then open **OpenClaw Companion** from the Start menu and finish setup. Or, in
-   PowerShell: `iwr -useb https://openclaw.ai/install.ps1 | iex`
-2. **Connect Gemini** (PowerShell):
+1. **Install OpenClaw.** Open PowerShell and run:
 
    ```powershell
-   openclaw onboard --auth-choice gemini-api-key
+   iwr -useb https://openclaw.ai/install.ps1 | iex
+   ```
+
+   When onboarding asks for a model provider, choose **Gemini API key** and
+   paste your key. (Skipped it? Run `openclaw onboard --auth-choice gemini-api-key`.)
+
+2. **Pick the model:**
+
+   ```powershell
    openclaw models set google/gemini-3.5-flash-lite
    ```
 
-3. **Add the skill:**
+3. **Add the skill.** Download
+   [the ZIP](https://github.com/robm0837-crypto/second-look/archive/refs/heads/main.zip),
+   right-click it and choose **Extract All** into your Downloads folder, then:
 
    ```powershell
-   git clone https://github.com/robm0837-crypto/second-look.git
-   New-Item -ItemType Directory -Force "$HOME\.openclaw\workspace\skills" | Out-Null
-   Copy-Item -Recurse second-look\skills\second-look "$HOME\.openclaw\workspace\skills\"
+   openclaw skills install "$HOME\Downloads\second-look-main\second-look-main\skills\second-look"
    openclaw skills list
    ```
 
-   No git? Download the repo as a ZIP from GitHub and copy the
-   `skills\second-look` folder to the same place.
+   (If Windows extracted it without the doubled folder, drop one `\second-look-main`.)
 
 ### macOS / Linux
 
@@ -106,8 +109,8 @@ demoed with **Google Gemini 3.5 Flash-Lite** using a free
 npx openclaw@latest
 openclaw onboard --auth-choice gemini-api-key
 git clone https://github.com/robm0837-crypto/second-look.git
-mkdir -p ~/.openclaw/workspace/skills
-cp -r second-look/skills/second-look ~/.openclaw/workspace/skills/
+openclaw models set google/gemini-3.5-flash-lite
+openclaw skills install ./second-look/skills/second-look
 openclaw skills list
 ```
 

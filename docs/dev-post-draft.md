@@ -131,7 +131,7 @@ Full instructions: **[github.com/robm0837-crypto/second-look](https://github.com
 npx openclaw@latest                       # install (Windows: Windows Hub app)
 openclaw onboard --auth-choice gemini-api-key
 git clone https://github.com/robm0837-crypto/second-look.git
-cp -r second-look/skills/second-look ~/.openclaw/workspace/skills/
+openclaw skills install ./second-look/skills/second-look
 openclaw channels add --channel telegram --token <token-from-@BotFather>
 openclaw pairing approve telegram <CODE>  # after you message the bot
 ```
