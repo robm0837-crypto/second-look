@@ -1,7 +1,8 @@
 # The Second Look playbook
 
 Plain-language explanations for each red flag the scanner finds, written from
-a law enforcement career. Each section matches a flag `id` from `scan.mjs`.
+31 years in law enforcement, including years teaching crime prevention to
+seniors at a sheriff's academy. Each section matches a flag `id` from `scan.mjs`.
 
 Each section has:
 - **What it means**: the plain explanation to give the person.
