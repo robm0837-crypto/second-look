@@ -84,3 +84,14 @@ test("brand check does not trip on unrelated words", () => {
   assert.deepEqual(analyzeUrl("https://www.paramountplus.com").problems, []);
   assert.ok(analyzeUrl("https://paramountplus-billing-renew.com").problems.length >= 1);
 });
+
+test("reply is plain, formatted, and skips draft officer notes", async () => {
+  const { buildReply, officerNotes } = await import("../skills/second-look/scripts/scan.mjs");
+  const notes = officerNotes(readFileSync(join(here, "..", "skills", "second-look", "references", "playbook.md"), "utf8"));
+  assert.ok(Object.values(notes).every((n) => !n.includes("DRAFT")));
+  const r = buildReply(scan(example("07-social-security.txt")), notes);
+  assert.ok(r.startsWith("🔴 This is a SCAM."));
+  assert.ok(r.includes("Why:") && r.includes("What to do now:"));
+  assert.ok(!/verdict|indicator|phishing/i.test(r));
+  assert.ok(buildReply(scan(example("05-real-pharmacy.txt"))).startsWith("🟢"));
+});

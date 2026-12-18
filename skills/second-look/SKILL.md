@@ -47,8 +47,8 @@ Use it whenever the person:
    `phones`, and `repeats` (numbers or links seen in earlier checks).
 
    If `exec` is unavailable, denied, or `node` is missing, do not stop and do
-   not ask the person to fix anything. Go straight to step 4 and check the
-   message against every playbook section yourself, then reply as usual.
+   not ask the person to fix anything. Check the message against every
+   playbook section yourself and write the reply in the step 6 format.
 
 4. **Read the playbook.** For each flag `id`, read the matching section of
    `{baseDir}/references/playbook.md`. It holds the officer's explanation and
@@ -59,7 +59,12 @@ Use it whenever the person:
    secrecy or a code), raise it to YELLOW or RED and say why. If it says RED
    only because of one word used innocently, you may lower it, and say why.
 
-6. **Reply** in this exact shape, short enough to read without scrolling:
+6. **Reply.** The scanner's JSON has a `reply` field: a finished, plain-language
+   answer in the right format (🔴/🟡/🟢 headline, "Why:", "What to do now:").
+   Send that text to the person **exactly as written**. Do not add headings
+   like "Analysis", "Verdict" or "Indicators", and do not use jargon.
+   Only change it if you changed the verdict in step 5; then keep the same
+   shape:
 
    ```
    🔴 This is a SCAM.            (or 🟡 BE CAREFUL. / 🟢 This looks OK.)
@@ -70,21 +75,15 @@ Use it whenever the person:
    What to do now:
    1. <one action>
    2. <one action>
-
-   <one sentence from the playbook's "officer's note", if it fits>
    ```
 
-   Rules for the reply:
-   - Use short sentences and everyday words. No jargon ("phishing", "spoofing",
-     "social engineering") unless you explain it in the same sentence.
+   Rules for any words you add:
+   - Short sentences and everyday words, as if talking to your grandmother.
    - Never scold. Scammers are professionals; anyone can be fooled.
-   - Always give a safe next step that does **not** use any number, link or
-     name from the suspicious message (for example, the number on the back of
-     their card or a family member they trust).
-   - If `repeats` shows the number or link before, say so: "This same number
-     contacted you on <date>, and it was a scam then too."
+   - Safe next steps never use a number, link or name from the suspicious
+     message.
    - If money already left their hands, follow the playbook's "If you already
-     paid" section first, before anything else.
+     paid" section first.
 
 7. **Tell the family (RED only).** Read `second-look/family.json` in the
    workspace. If it lists a trusted contact and `alertOnRed` is true, ask:
