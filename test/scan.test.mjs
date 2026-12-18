@@ -62,3 +62,25 @@ test("history remembers numbers from earlier checks", () => {
   assert.equal(repeats.length, 1);
   assert.equal(repeats[0].lastVerdict, "RED");
 });
+
+test("Rev's top three: Social Security threat, bank 'hacked', grandchild jailed abroad", () => {
+  for (const f of ["07-social-security.txt", "10-bank-hacked.txt", "09-grandson-mexico.txt"]) {
+    assert.equal(scan(example(f)).verdict, "RED", f);
+  }
+  const g = scan(example("09-grandson-mexico.txt"));
+  assert.ok(g.flags.some((x) => x.id === "secrecy"));
+  assert.ok(g.combos.some((c) => c.includes("grandchild in jail")));
+});
+
+test("expiring subscription with a fake billing link is RED", () => {
+  const r = scan(example("08-paramount-expiring.txt"));
+  assert.equal(r.verdict, "RED");
+  assert.ok(r.flags.some((f) => f.id === "subscription-expiring"));
+});
+
+test("brand check does not trip on unrelated words", () => {
+  assert.deepEqual(analyzeUrl("https://www.electricitycoop.com").problems, []);
+  assert.deepEqual(analyzeUrl("https://groups.google.com").problems, []);
+  assert.deepEqual(analyzeUrl("https://www.paramountplus.com").problems, []);
+  assert.ok(analyzeUrl("https://paramountplus-billing-renew.com").problems.length >= 1);
+});

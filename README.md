@@ -25,8 +25,20 @@ Built for DEV's OpenClaw Challenge, Round 2: **All I Want for Clawmas**.
 
 ## Why
 
-<!-- TODO(Rev): two or three sentences on your law enforcement career and the
-scam cases that stuck with you. -->
+<!-- TODO(Rev): one or two sentences on your law enforcement role and years. -->
+
+The three scams I saw prey on older folks most:
+
+1. **Threats to their Social Security**, often their only income.
+2. **"Your bank account has been hacked"**, followed by a request for bank
+   information to "stop it from happening again."
+3. **A beloved child or grandchild trapped in jail in a foreign country**, who
+   needs gift cards for bail and a flight home.
+
+On top of those, seniors get several messages a day saying Amazon Prime,
+Paramount+ or another account is about to expire, with a link to an
+authentic-looking site that asks for their banking info. Second Look is built
+around exactly these.
 
 ## How it works
 
@@ -35,9 +47,10 @@ scam cases that stuck with you. -->
 2. **OpenClaw saves the text** to the workspace with its `write` tool, so the
    message is never pasted into a shell command.
 3. **OpenClaw runs the red-flag scanner** (`scan.mjs`) with `exec`. It is a plain
-   Node script with no dependencies and no network access. It checks 16 scam
-   patterns (gift cards, warrant threats, grandparent scam, secrecy, fake tech
-   support, "safe account" bank fraud, look-alike web links and more), adds
+   Node script with no dependencies and no network access. It checks 17 scam
+   patterns (Social Security threats, "your bank account was hacked," the grandchild
+   in a foreign jail, fake subscription renewals, gift cards, warrant threats,
+   fake tech support, look-alike web links and more), adds
    extra weight for combinations that are almost always scams, and returns a
    RED / YELLOW / GREEN verdict as JSON.
 4. **It remembers.** Phone numbers and web hosts from each check go into a local
@@ -54,44 +67,67 @@ classic scam shape the rules missed, the agent can raise the verdict and say why
 
 ## Setup (about 15 minutes)
 
-You need Node 24.16+ (or 26.1+), a Telegram account, and a model provider
-(a Claude or ChatGPT login, or an API key).
+You need a Telegram account and a model provider. This project was built and
+demoed with **Google Gemini 3.5 Flash-Lite** using a free
+[Google AI Studio](https://aistudio.google.com/apikey) API key.
 
-1. **Install OpenClaw** and finish onboarding:
+### Windows 10/11
 
-   ```bash
-   npx openclaw@latest
+1. **Install OpenClaw.** Download and run the
+   [Windows Hub installer](https://github.com/openclaw/openclaw-windows-node/releases/latest),
+   then open **OpenClaw Companion** from the Start menu and finish setup. Or, in
+   PowerShell: `iwr -useb https://openclaw.ai/install.ps1 | iex`
+2. **Connect Gemini** (PowerShell):
+
+   ```powershell
+   openclaw onboard --auth-choice gemini-api-key
+   openclaw models set google/gemini-3.5-flash-lite
    ```
 
-2. **Add the skill** to your workspace:
+3. **Add the skill:**
 
-   ```bash
+   ```powershell
    git clone https://github.com/robm0837-crypto/second-look.git
-   mkdir -p ~/.openclaw/workspace/skills
-   cp -r second-look/skills/second-look ~/.openclaw/workspace/skills/
-   openclaw skills list   # "second-look" should appear
+   New-Item -ItemType Directory -Force "$HOME\.openclaw\workspace\skills" | Out-Null
+   Copy-Item -Recurse second-look\skills\second-look "$HOME\.openclaw\workspace\skills\"
+   openclaw skills list
    ```
 
-3. **Make a Telegram bot.** In Telegram, message **@BotFather**, send `/newbot`,
-   pick a name, and copy the token. Then:
+   No git? Download the repo as a ZIP from GitHub and copy the
+   `skills\second-look` folder to the same place.
+
+### macOS / Linux
+
+```bash
+npx openclaw@latest
+openclaw onboard --auth-choice gemini-api-key
+git clone https://github.com/robm0837-crypto/second-look.git
+mkdir -p ~/.openclaw/workspace/skills
+cp -r second-look/skills/second-look ~/.openclaw/workspace/skills/
+openclaw skills list
+```
+
+### Telegram (all systems)
+
+1. In Telegram, message **@BotFather**, send `/newbot`, pick a name, and copy the token.
+2. Connect it and check it:
 
    ```bash
    openclaw channels add --channel telegram --token <your-bot-token>
    openclaw channels status --probe
    ```
 
-4. **Approve your first message.** Send the bot "hi", then:
+3. Send the bot "hi", then approve yourself:
 
    ```bash
    openclaw pairing list telegram
    openclaw pairing approve telegram <CODE>
    ```
 
-5. **(Optional) Family alerts.** Copy `family.example.json` to
+4. **(Optional) Family alerts.** Copy `family.example.json` to
    `~/.openclaw/workspace/second-look/family.json` and fill in a trusted
    contact's Telegram chat ID.
-
-6. **Try it.** Forward the bot one of the samples in [`examples/`](examples/).
+5. **Try it.** Forward the bot one of the samples in [`examples/`](examples/).
 
 ## Try the scanner without OpenClaw
 
@@ -112,7 +148,7 @@ npm test
 ## Disclosures
 
 - Agent: OpenClaw (MIT).
-- Model provider: <!-- TODO(Rev): e.g. Anthropic Claude via your OpenClaw login -->
+- Model provider: Google Gemini 3.5 Flash-Lite via the Gemini API (Google AI Studio).
 - No third-party libraries; the scanner uses only Node's standard library.
 - Built during the challenge window with help from Claude (Anthropic).
 - No paid services are required beyond your model provider.

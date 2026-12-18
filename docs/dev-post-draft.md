@@ -27,19 +27,31 @@ so.
 
 ### Why I built it
 
-<!-- TODO(Rev): this section is the heart of the entry. 4 to 6 sentences:
-- your role and years in law enforcement
-- one real (anonymized) case that stuck with you: what the scam was, how much
-  was lost, how the victim felt
-- why the victims were so often older folks, and why "just don't answer" isn't advice that works
-- what you wish they'd had at the moment the phone rang -->
+<!-- TODO(Rev): open with 1-2 sentences: your role and years in law enforcement.
+Optional: one real (anonymized) case that stuck with you. -->
+
+In my years on the job, three scams preyed on older folks more than any others:
+
+1. **Threats to their Social Security.** For many seniors it's their only
+   income, and scammers know a threat to it causes instant panic.
+2. **"Your bank account has been hacked."** Then comes the ask: give us your
+   bank information so we can stop it from happening again.
+3. **A beloved child or grandchild trapped in jail in a foreign country.** The
+   "fix" is gift cards, so the scammer can supposedly pay bail and a flight home.
+
+And on top of those, seniors get several messages **a day** saying their Amazon
+Prime, Paramount+ or another account is about to expire, with a link to an
+authentic-looking site that asks for their banking info.
+
+Every one of these works the same way: fear, urgency, and no one to ask. Second
+Look is the someone to ask.
 
 The gift I want this Clawmas is for every grandparent to have someone to ask
 **before** they buy the gift cards.
 
 ## How it works
 
-![architecture diagram placeholder](TODO)
+<!-- TODO: optional architecture diagram image -->
 
 Second Look is a single OpenClaw skill (`skills/second-look/`) with three parts:
 
@@ -47,7 +59,8 @@ Second Look is a single OpenClaw skill (`skills/second-look/`) with three parts:
    the reply format, and the hard rules (never click, never call back, never ask
    for a code or account number).
 2. **`scripts/scan.mjs`**: a dependency-free Node scanner the agent runs with
-   `exec`. It checks 16 scam patterns pulled from what I saw on the job: gift
+   `exec`. It checks 17 scam patterns pulled from what I saw on the job: Social
+   Security threats, "your bank was hacked," fake subscription renewals, gift
    cards, warrant threats, fake deputies, the grandparent scam, "don't tell
    anyone," fake tech support, "move your money to a safe account," look-alike
    web links, and more. Certain combinations (police + gift cards, grandchild in
@@ -86,11 +99,12 @@ description of a phone call, and explain it with warmth.
 
 <!-- TODO(Rev): embed the demo video (YouTube/Loom). Suggested 90-second script:
 1. (0:00) One line: who you are and why.
-2. (0:10) Forward the "sheriff warrant" text → RED reply. Point at the plain reasons.
-3. (0:30) Type a phone-call description: "my grandson called from jail and said don't tell his mom" → RED, offers to tell family, say yes, show the family phone getting the alert.
-4. (0:55) Send a real pharmacy reminder → GREEN.
-5. (1:05) Text the bot again from the sheriff number → "this number contacted you before."
-6. (1:20) Close: "Give your parents a second look this Christmas." -->
+2. (0:10) Forward examples/07-social-security.txt: RED reply. Point at the plain reasons.
+3. (0:30) Type a phone-call description: "a lawyer called, my grandson is in jail in Mexico, he needs Apple gift cards for bail and said not to tell his parents": RED, offers to tell family, say yes, show the family phone getting the alert.
+4. (0:50) Forward the Paramount+ "membership expiring" text: RED, points out the fake link.
+5. (1:00) Send a real pharmacy reminder: GREEN.
+6. (1:10) Send a new message with the same 866 number: "this number contacted you before."
+7. (1:20) Close: "Give your parents a second look this Christmas." -->
 
 {% embed TODO-video-url %}
 
@@ -113,7 +127,8 @@ which spikes around the holidays with package-delivery and grandparent scams.
 Full instructions: **[github.com/robm0837-crypto/second-look](https://github.com/robm0837-crypto/second-look)**
 
 ```bash
-npx openclaw@latest                       # install + onboard
+npx openclaw@latest                       # install (Windows: Windows Hub app)
+openclaw onboard --auth-choice gemini-api-key
 git clone https://github.com/robm0837-crypto/second-look.git
 cp -r second-look/skills/second-look ~/.openclaw/workspace/skills/
 openclaw channels add --channel telegram --token <token-from-@BotFather>
@@ -123,10 +138,10 @@ openclaw pairing approve telegram <CODE>  # after you message the bot
 Then forward the bot any file from `examples/`. To try the scanner alone:
 
 ```bash
-node skills/second-look/scripts/scan.mjs --file examples/02-grandson-jail.txt
+node skills/second-look/scripts/scan.mjs --file examples/09-grandson-mexico.txt
 ```
 
-**Disclosures:** OpenClaw (MIT) as the agent. Model provider: <!-- TODO(Rev) -->.
+**Disclosures:** OpenClaw (MIT) as the agent. Model provider: Google Gemini 3.5 Flash-Lite (Gemini API).
 No third-party code; the scanner uses only Node's standard library. Built during
 the challenge with help from Claude. No paid services beyond the model provider.
 All example messages are fictional and use 555 numbers.

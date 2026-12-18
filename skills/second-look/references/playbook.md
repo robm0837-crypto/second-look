@@ -76,12 +76,15 @@ wire transfers. Your Social Security number cannot be "suspended."
 2. If you are worried, call the agency using the number on a letter you already
    have or on the official .gov website.
 
-**Officer's note:** [DRAFT]
+**Officer's note:** In my experience, the number one scam aimed at older folks
+goes after their Social Security, because for so many people it's their only
+income. That's exactly why the threat works, and exactly why it's fake.
 
 ## family-emergency
 **What it means:** This is the "grandparent scam." The caller pretends to be a
-grandchild (or a lawyer or officer calling for them) who is in jail or hurt and
-needs money fast. They count on love and panic to stop you from checking.
+grandchild (or a lawyer or officer calling for them) who is in jail, often in a
+foreign country, or hurt, and needs money fast for bail and a flight home,
+usually in gift cards. They count on love and panic to stop you from checking.
 
 **What to do:**
 1. Hang up and call your grandchild, or their parents, on the number you
@@ -89,8 +92,9 @@ needs money fast. They count on love and panic to stop you from checking.
 2. Ask a question only the real person would know.
 3. Agree on a family "safe word" for real emergencies.
 
-**Officer's note:** [DRAFT] Every family that called us after this scam said the
-same thing: "It sounded just like him."
+**Officer's note:** [DRAFT] A beloved grandchild stuck in a foreign jail is one of
+the top three scams I saw. Gift cards for bail is the giveaway: no jail anywhere
+takes them.
 
 ## secrecy
 **What it means:** "Don't tell anyone," "Stay on the line," and "This is under a
@@ -147,7 +151,9 @@ control. Your bank will never ask you to move money to protect it.
 1. Hang up.
 2. Call the number on the back of your bank card and ask if there is a problem.
 
-**Officer's note:** [DRAFT]
+**Officer's note:** [DRAFT] "Your account has been hacked, give us your bank
+information so we can stop it" was the second most common scam I saw. The only
+one trying to get into your account is the person asking.
 
 ## asks-for-codes-or-personal-info
 **What it means:** The code your bank or phone company texts you is the key to
@@ -181,6 +187,21 @@ bill, is almost always a scammer.
 2. Talk to a family member or friend about the relationship.
 
 **Officer's note:** [DRAFT]
+
+## subscription-expiring
+**What it means:** Messages saying your Amazon Prime, Paramount+, Netflix or
+other account is about to expire, with a link to "update your payment," are
+sent to millions of people. The link goes to a copy of the real site that looks
+authentic and steals your card or bank details.
+
+**What to do:**
+1. Don't tap the link.
+2. Open the app you already use, or type the company's website yourself, and
+   check your account there. If there's a real problem, it will show.
+
+**Officer's note:** [DRAFT] Folks get several of these a day, and the sites at the
+end of the link look just like the real thing. Never update payment info from a
+link in a message.
 
 ## delivery-toll-text
 **What it means:** Texts about a package that can't be delivered or an unpaid
