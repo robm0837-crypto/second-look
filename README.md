@@ -114,6 +114,22 @@ openclaw skills install ./second-look/skills/second-look
 openclaw skills list
 ```
 
+### Make it the bot's job (important for small models)
+
+Small, fast models like Gemini Flash-Lite tend to answer from memory instead of
+opening a skill. Two settings fix that:
+
+1. Turn off Code Mode, which hides the skill list from some models:
+
+   ```
+   openclaw config set tools.codeMode.enabled false
+   ```
+
+2. Put the block in [`docs/agents-block.md`](docs/agents-block.md) at the top of
+   your workspace `AGENTS.md`, which OpenClaw reads on every message. You can
+   paste it in the OpenClaw app's workspace editor, or ask your agent:
+   "Add this block to the top of your AGENTS.md: <paste>".
+
 ### Telegram (all systems)
 
 1. In Telegram, message **@BotFather**, send `/newbot`, pick a name, and copy the token.

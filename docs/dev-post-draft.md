@@ -87,6 +87,15 @@ A check goes like this:
 7. On a RED, it checks `family.json` and asks if it should tell the listed
    relative. With a yes, it sends a short heads-up with the `message` tool.
 
+**Making a small model do the work:** I run Gemini 3.5 Flash-Lite because it's
+fast and cheap, which matters for something a senior might use ten times a day.
+Small models like to answer from memory instead of opening a skill, so two
+settings make the check non-optional: Code Mode off (so the skill list is in the
+prompt) and a short block at the top of the workspace `AGENTS.md` that says
+every received message goes through the scanner first. The scanner also writes
+the final plain-language reply itself, so the answer looks the same no matter
+which model is behind it.
+
 **State:** every check appends the verdict, flag names, phone numbers and web
 hosts to a local `history.jsonl` (never the full message), which powers "this
 number contacted you before."
