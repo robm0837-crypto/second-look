@@ -1,12 +1,10 @@
 ---
-title: "Second Look: I spent <N> years in law enforcement watching scammers rob seniors. So I gave my mom a retired cop in her pocket."
+title: "Second Look: 31 years in law enforcement taught me how scammers target seniors. So I built them a deputy in their pocket."
 published: false
 tags: devchallenge, openclawchallenge, openclaw, ai
 ---
 
 *This is a submission for the [OpenClaw Challenge: Round 2](https://dev.to/challenges/openclaw-2026-12-16).*
-
-<!-- TODO(Rev): adjust the title. "my mom" is a placeholder; use whoever fits your story, or drop it. -->
 
 ## What it does
 
@@ -27,8 +25,11 @@ so.
 
 ### Why I built it
 
-<!-- TODO(Rev): open with 1-2 sentences: your role and years in law enforcement.
-Optional: one real (anonymized) case that stuck with you. -->
+I spent 31 years in law enforcement, more than 25 of them as a Deputy Sheriff
+with a Texas sheriff's office. My crime prevention partner and I set up a
+Sheriff's Academy at the sheriff's request, and I taught seniors how to spot the
+scams aimed at them. The hardest part of that job was knowing the class ended
+and the phone calls didn't.
 
 In my years on the job, three scams preyed on older folks more than any others:
 
@@ -153,5 +154,5 @@ All example messages are fictional and use 555 numbers.
 ---
 
 If you have parents or grandparents, set this up for them over the holidays,
-and tell them the one rule I told every victim: **no real officer will ever ask
+and tell them the one rule I taught every class: **no real officer will ever ask
 you for a gift card.**

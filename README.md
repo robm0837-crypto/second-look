@@ -1,6 +1,6 @@
 # 🛡️ Second Look
 
-**A scam check from a retired cop, in your pocket.**
+**A scam check from a retired deputy sheriff, in your pocket.**
 
 Second Look is an [OpenClaw](https://openclaw.ai) skill for older adults. Forward
 a suspicious text, email or screenshot to a Telegram bot, or just type what a
@@ -25,7 +25,11 @@ Built for DEV's OpenClaw Challenge, Round 2: **All I Want for Clawmas**.
 
 ## Why
 
-<!-- TODO(Rev): one or two sentences on your law enforcement role and years. -->
+I spent 31 years in law enforcement, more than 25 of them as a Deputy Sheriff
+with a Texas sheriff's office. Along the way my crime prevention partner and I
+set up a Sheriff's Academy at the sheriff's request, where I taught seniors how
+to spot exactly these scams. Second Look is that class, available any time the
+phone rings.
 
 The three scams I saw prey on older folks most:
 
