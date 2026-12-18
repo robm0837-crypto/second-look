@@ -14,6 +14,7 @@ import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 
 // ---------------------------------------------------------------------------
 // Red-flag rules. Each `id` matches a section in references/playbook.md.
@@ -359,6 +360,145 @@ export function scan(text) {
 }
 
 // ---------------------------------------------------------------------------
+// Plain-language reply. Built here, not by the model, so every person gets the
+// same calm, large-print format no matter which model OpenClaw runs.
+// ---------------------------------------------------------------------------
+
+export const PLAIN = {
+  "gift-cards": {
+    why: "They want gift cards. No real business, court or government office takes gift cards.",
+    step: "Do not buy any gift cards. If you already did, keep the cards and receipts.",
+  },
+  "crypto-wire-cash": {
+    why: "They want Bitcoin, a wire, a payment app or cash picked up. Money sent that way can't be gotten back.",
+    step: "Do not send money or hand cash to anyone who comes to your door for it.",
+  },
+  "arrest-warrant": {
+    why: "They threaten arrest. Police don't call to collect fines, and no one can pay off a warrant by phone.",
+    step: "If you're worried, look up your county sheriff or court yourself and call them.",
+  },
+  "law-enforcement-impersonation": {
+    why: "They claim to be police or a court. Scammers use real-sounding names and badge numbers, and caller ID can be faked.",
+    step: "Call your local police non-emergency number yourself and ask if that person really called.",
+  },
+  "government-impersonation": {
+    why: "They claim to be Social Security, the IRS or Medicare. Those offices write to you by mail first and never threaten to cut off your benefits.",
+    step: "If you're worried, call Social Security at 1-800-772-1213, the number from ssa.gov, not the one in the message.",
+  },
+  "family-emergency": {
+    why: "A grandchild or relative \"in trouble\" who needs money fast is the grandparent scam. The voice can sound just like them.",
+    step: "Call your grandchild, or their parents, on the number you already have.",
+  },
+  "secrecy": {
+    why: "They told you to keep it secret or stay on the line. Real officials never stop you from talking to your family or bank.",
+    step: "Tell someone you trust about this right away.",
+  },
+  "urgency": {
+    why: "They are rushing you. Real problems can wait the ten minutes it takes to check.",
+    step: "Slow down. Nothing real will be lost by checking first.",
+  },
+  "tech-support": {
+    why: "Microsoft, Apple and other tech companies never call you or put a phone number in a pop-up warning.",
+    step: "Don't call the number. Close the window or turn the computer off and on.",
+  },
+  "remote-access": {
+    why: "They want to get into your computer or phone. That lets a stranger reach your bank account.",
+    step: "Don't install anything a caller asks you to. If you already did, turn the computer off and call your bank.",
+  },
+  "bank-fraud-department": {
+    why: "They say your bank account is in danger. Your bank will never ask you to move money or give your bank details to \"protect\" it.",
+    step: "Call the number on the back of your bank card and ask if there is really a problem.",
+  },
+  "asks-for-codes-or-personal-info": {
+    why: "They want a code, PIN, password or account number. That is the key to your money.",
+    step: "Never read a code or give account numbers to anyone who contacts you.",
+  },
+  "prize-lottery": {
+    why: "You can't win a contest you never entered, and real prizes never charge a fee.",
+    step: "Don't pay anything or give bank details. Delete it or hang up.",
+  },
+  "romance": {
+    why: "Someone you've never met in person who needs money for a ticket or fee is almost always a scammer.",
+    step: "Don't send money to someone you have never met in person. Talk it over with family.",
+  },
+  "subscription-expiring": {
+    why: "It says a subscription is expiring and wants your payment info. These are sent to millions of people, and the link goes to a fake copy of the real site.",
+    step: "Open the app you already use, or type the company's website yourself, and check your account there.",
+  },
+  "delivery-toll-text": {
+    why: "Package and toll texts with a link are sent to millions of phones to steal card numbers.",
+    step: "If you're expecting a package, check it in the official app or website you open yourself.",
+  },
+  "suspicious-link": {
+    why: "The web link is not the real company's website, even if it looks close.",
+    step: "Don't tap the link.",
+  },
+};
+
+const HEADLINE = {
+  RED: "🔴 This is a SCAM.",
+  YELLOW: "🟡 BE CAREFUL. This has warning signs.",
+  GREEN: "🟢 This looks OK.",
+};
+
+export function officerNotes(playbookText) {
+  const notes = {};
+  let current = null;
+  for (const line of playbookText.split("\n")) {
+    const h = line.match(/^## ([a-z0-9-]+)\s*$/);
+    if (h) { current = h[1]; continue; }
+    if (current && line.startsWith("**Officer's note:**")) {
+      let note = line.replace("**Officer's note:**", "").trim();
+      notes[current] = note;
+    } else if (current && notes[current] !== undefined && line.trim() && !line.startsWith("**") && !line.startsWith("#")) {
+      notes[current] += " " + line.trim();
+    } else if (current && notes[current] !== undefined && !line.trim()) {
+      current = current; // paragraph ended
+    }
+  }
+  for (const k of Object.keys(notes)) {
+    if (!notes[k] || notes[k].includes("[DRAFT]")) delete notes[k];
+  }
+  return notes;
+}
+
+export function buildReply(result, notes = {}) {
+  const lines = [HEADLINE[result.verdict], ""];
+  const ids = result.flags.map((f) => f.id);
+  if (result.verdict === "GREEN") {
+    lines.push("I didn't find any of the usual scam signs.");
+    lines.push("");
+    lines.push("What to do now:");
+    lines.push("1. If anything still feels wrong, call the company using a number you already trust.");
+    lines.push("2. Never give a code, PIN or bank number to someone who contacted you first.");
+    return lines.join("\n");
+  }
+  const reasons = [];
+  for (const r of result.repeats || []) {
+    if (r.lastVerdict === "RED") reasons.push(`This same ${r.kind === "phone" ? "number" : "link"} (${r.value}) was a scam the last time you checked it too.`);
+  }
+  for (const c of result.combos) if (!c.startsWith("This number or link")) reasons.push(c);
+  for (const id of ids) if (PLAIN[id]) reasons.push(PLAIN[id].why);
+  lines.push("Why:");
+  for (const r of [...new Set(reasons)].slice(0, 3)) lines.push(`• ${r}`);
+  lines.push("");
+  lines.push("What to do now:");
+  const steps = [];
+  steps.push(result.verdict === "RED"
+    ? "Don't reply, call back, or tap any link in it."
+    : "Don't reply, call back, or tap any link until you've checked.");
+  for (const id of ids) if (PLAIN[id]) steps.push(PLAIN[id].step);
+  [...new Set(steps)].slice(0, 3).forEach((s, i) => lines.push(`${i + 1}. ${s}`));
+  const note = ids.map((id) => notes[id]).find(Boolean);
+  if (note) { lines.push(""); lines.push(`👮 ${note}`); }
+  if (result.verdict === "RED") {
+    lines.push("");
+    lines.push("If you already paid or gave information, tell me. I'll help with what to do next.");
+  }
+  return lines.join("\n");
+}
+
+// ---------------------------------------------------------------------------
 // History: remembers phone numbers and web hosts from past checks so the
 // agent can say "this number has contacted you before."
 // ---------------------------------------------------------------------------
@@ -437,6 +577,12 @@ function main() {
     result.verdict = "RED";
     result.combos.push("This number or link was flagged as a scam in an earlier check.");
   }
+  let notes = {};
+  try {
+    const playbook = join(dirname(fileURLToPath(import.meta.url)), "..", "references", "playbook.md");
+    notes = officerNotes(readFileSync(playbook, "utf8"));
+  } catch { /* playbook optional */ }
+  result.reply = buildReply(result, notes);
   if (args.log) logResult(historyPath, text, result);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 }
