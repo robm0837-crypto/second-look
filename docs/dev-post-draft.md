@@ -28,8 +28,7 @@ week, Second Look says so.
 I spent 31 years in law enforcement, more than 25 of them as a Deputy Sheriff
 with a Texas sheriff's office. My crime prevention partner and I set up a
 Sheriff's Academy at the sheriff's request, and I taught seniors how to spot the
-scams aimed at them. The hardest part of that job was knowing the class ended
-and the phone calls didn't.
+scams aimed at them.
 
 In my years on the job, three scams preyed on older folks more than any others:
 
