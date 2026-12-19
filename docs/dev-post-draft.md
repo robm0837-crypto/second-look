@@ -12,16 +12,16 @@ Second Look is an OpenClaw assistant on Telegram that helps older adults answer
 one question: **"Is this a scam?"**
 
 Forward it a text, an email, a screenshot of a pop-up, or just type what the
-caller said ("A deputy called and said I missed jury duty"). A few seconds
-later it answers the way a calm, kind officer would:
+caller said ("A deputy called and said I missed jury duty"). Moments later it
+answers the way a calm, kind officer would:
 
 - a clear **RED / YELLOW / GREEN** verdict,
 - up to three plain reasons, no jargon,
 - two safe next steps that never use the scammer's number or link,
 - and, on a RED, an offer to quietly let a trusted family member know.
 
-It also remembers. If the same number calls again next week, Second Look says
-so.
+When the scanner runs, it also remembers: if the same number calls again next
+week, Second Look says so.
 
 ### Why I built it
 
@@ -52,8 +52,6 @@ The gift I want this Clawmas is for every grandparent to have someone to ask
 
 ## How it works
 
-<!-- TODO: optional architecture diagram image -->
-
 Second Look is a single OpenClaw skill (`skills/second-look/`) with three parts:
 
 1. **`SKILL.md`**: tells the agent when to step in, the exact steps to follow,
@@ -69,8 +67,7 @@ Second Look is a single OpenClaw skill (`skills/second-look/`) with three parts:
    of the time. It returns JSON with a verdict, the evidence, and any repeat
    numbers or links from past checks.
 3. **`references/playbook.md`**: my playbook. For every red flag, a plain
-   explanation, safe next steps, and a short "officer's note" from my career that
-   the agent can quote.
+   explanation and safe next steps, the same advice I gave in class.
 
 A check goes like this:
 
@@ -83,7 +80,7 @@ A check goes like this:
 5. It uses judgment on top of the rules: it can raise a GREEN that has a classic
    scam story the regexes missed, or lower a RED triggered by an innocent word,
    and says why.
-6. It replies in the fixed large-print format.
+6. It replies in a short, fixed format: verdict, why, what to do now.
 7. On a RED, it checks `family.json` and asks if it should tell the listed
    relative. With a yes, it sends a short heads-up with the `message` tool.
 
@@ -96,6 +93,15 @@ every received message goes through the scanner first. The scanner also writes
 the final plain-language reply itself, so the answer looks the same no matter
 which model is behind it.
 
+**Honest status:** OpenClaw asks the owner to approve a command before the
+agent runs it from a chat app. On my Windows PC that approval prompt never
+reached me, so in the Telegram demo the agent applied the same playbook rules
+itself (from the `AGENTS.md` block) instead of running `scan.mjs`. The verdicts
+match; the wording varies a little. Run from the OpenClaw command line, the
+full write, scan, reply flow works end to end, and approving the scanner once
+with `openclaw approvals` turns it on for chat too. That's my first fix after
+the challenge.
+
 **State:** every check appends the verdict, flag names, phone numbers and web
 hosts to a local `history.jsonl` (never the full message), which powers "this
 number contacted you before."
@@ -107,16 +113,12 @@ description of a phone call, and explain it with warmth.
 
 ## Demo
 
-<!-- TODO(Rev): embed the demo video (YouTube/Loom). Suggested 90-second script:
-1. (0:00) One line: who you are and why.
-2. (0:10) Forward examples/07-social-security.txt: RED reply. Point at the plain reasons.
-3. (0:30) Type a phone-call description: "a lawyer called, my grandson is in jail in Mexico, he needs Apple gift cards for bail and said not to tell his parents": RED, offers to tell family, say yes, show the family phone getting the alert.
-4. (0:50) Forward the Paramount+ "membership expiring" text: RED, points out the fake link.
-5. (1:00) Send a real pharmacy reminder: GREEN.
-6. (1:10) Send a new message with the same 866 number: "this number contacted you before."
-7. (1:20) Close: "Give your parents a second look this Christmas." -->
+{% embed https://youtu.be/iQ_B8DS1_zw %}
 
-{% embed TODO-video-url %}
+One take, no edits, on my own Telegram. I forward the bot the kinds of messages
+I warned seniors about for years, plus one real one, and it answers each with a
+🔴 / 🟡 / 🟢 verdict, plain reasons, and what to do next. All messages in the
+video are fictional and use 555 numbers.
 
 ## Track
 
@@ -134,31 +136,31 @@ which spikes around the holidays with package-delivery and grandparent scams.
 
 ## Setup
 
-Full instructions: **[github.com/robm0837-crypto/second-look](https://github.com/robm0837-crypto/second-look)**
+Repo, with full Windows and macOS/Linux steps: **[github.com/robm0837-crypto/second-look](https://github.com/robm0837-crypto/second-look)**
+
+With OpenClaw installed and a Gemini API key set up:
 
 ```bash
-npx openclaw@latest                       # install (Windows: Windows Hub app)
-openclaw onboard --auth-choice gemini-api-key
-git clone https://github.com/robm0837-crypto/second-look.git
-openclaw skills install ./second-look/skills/second-look
+openclaw skills install "git:robm0837-crypto/second-look@skill" --as second-look
+openclaw config set tools.codeMode.enabled false           # lets small models see the skill
 openclaw channels add --channel telegram --token <token-from-@BotFather>
-openclaw pairing approve telegram <CODE>  # after you message the bot
+openclaw config set channels.telegram.linkPreview false    # no logo cards under links
+openclaw pairing approve telegram <CODE>                   # after you message the bot
 ```
 
-Then forward the bot any file from `examples/`. To try the scanner alone:
+Then paste the short block from `docs/agents-block.md` at the top of your
+workspace `AGENTS.md`, and forward the bot any file from `examples/`. To try
+the scanner alone, with only Node installed:
 
 ```bash
 node skills/second-look/scripts/scan.mjs --file examples/09-grandson-mexico.txt
+npm test
 ```
 
 **Disclosures:** OpenClaw (MIT) as the agent. Model provider: Google Gemini 3.5 Flash-Lite (Gemini API).
 No third-party code; the scanner uses only Node's standard library. Built during
 the challenge with help from Claude. No paid services beyond the model provider.
 All example messages are fictional and use 555 numbers.
-
-## Agent Session
-
-<!-- TODO: optional. After recording the demo, upload a transcript at https://dev.to/agent_sessions/new and link it here. -->
 
 ---
 
