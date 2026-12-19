@@ -147,10 +147,17 @@ opening a skill. Two settings fix that:
    openclaw pairing approve telegram <CODE>
    ```
 
-4. **(Optional) Family alerts.** Copy `family.example.json` to
+4. **Turn off link previews.** Otherwise Telegram puts a big logo card under any
+   link in an answer, which can make a site look official to a worried reader:
+
+   ```bash
+   openclaw config set channels.telegram.linkPreview false
+   ```
+
+5. **(Optional) Family alerts.** Copy `family.example.json` to
    `~/.openclaw/workspace/second-look/family.json` and fill in a trusted
    contact's Telegram chat ID.
-5. **Try it.** Forward the bot one of the samples in [`examples/`](examples/).
+6. **Try it.** Forward the bot one of the samples in [`examples/`](examples/).
 
 ## Try the scanner without OpenClaw
 
