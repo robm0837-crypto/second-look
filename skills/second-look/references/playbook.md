@@ -131,6 +131,17 @@ details, or to get you to send money back for a payment that never cleared.
 
 **Officer's note:** [DRAFT]
 
+## free-email-business
+**What it means:** Real companies write from their own web address. A company,
+credit bureau or employer using a free Gmail, Yahoo or Hotmail account is a
+strong warning sign.
+
+**What to do:**
+1. Don't send documents, ID or bank details to that address.
+2. Find the company's website yourself and contact them there.
+
+**Officer's note:** [DRAFT]
+
 ## urgency
 **What it means:** Rushing you is a trick to keep you from thinking clearly or
 checking. Real problems can wait the ten minutes it takes to make a phone call.

@@ -11,6 +11,12 @@ const cases = [
   ["RED", "Hi, it's Pat from the library. I'm stuck in a meeting. Could you pick up a couple of Visa prepaid cards for our book drive and send me photos of the backs?"],
   ["RED", "Hi, this is Pat from the library. We switched banks, so please send your 5 dollar late fee by Zelle today."],
   ["GREEN", "FINAL NOTICE from Maple Street Library: your book 'Gardening in Texas' is due today. Please renew or return it right away to avoid a 50 cent late fee. Stop by the front desk. Thank you!"],
+  ["RED", "I got an email saying I needed to go to Experian and send them a copy of the breach notice to this email address Experian@experian.gmail.com"],
+  ["YELLOW", "From: Sam Sample <sam.sample88@gmail.com> I am the hiring manager. Please reply to schedule your interview."],
+  ["RED", "From: sam.sample88@gmail.com Here is your offer letter. Send your direct deposit form and a photo of your driver's license."],
+  ["GREEN", "Grandma, send the picnic photos to jenny.sample@gmail.com when you can. Love you!"],
+  ["RED", "From: Sam Sample <sam.sample88@gmail.com> Here is the password. You are also to attach the front and back of any Current ID Card or Driver\u2019s License"],
+  ["GREEN", "From: desk@maplestreetlibrary.org\nTo: pat.sample@gmail.com\nYour interview room booking is confirmed."],
 ];
 
 for (const [want, text] of cases) {

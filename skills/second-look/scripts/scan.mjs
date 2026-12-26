@@ -299,6 +299,25 @@ export function extractPhones(text) {
   return [...out];
 }
 
+// A company writing from a free personal mailbox (name@gmail.com) is a common tell.
+const FREE_MAIL = /\b([a-z0-9._%+-]+)@((?:[a-z0-9-]+\.)*)(gmail|yahoo|hotmail|outlook|aol|icloud|proton|protonmail|gmx)\.(?:com|me|net)\b/gi;
+const MAIL_BRANDS = [...BRANDS, "experian", "equifax", "transunion"].filter((b) => !["apple", "chase", "citi"].includes(b));
+const BUSINESS_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview|department|company|official|invoice|billing|breach notice)\b/i;
+const HIRING_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview)\b/i;
+const PAPERWORK = /\b(direct deposit|background check|i-?9|w-?4|driver'?s licen[sc]e|photo id|copy of (your |my )?id|front and back|social security|ssn|bank(ing)? (details|info(rmation)?))\b/i;
+
+const ID_REQUEST = /\b(front and back|(copy|photo|picture|scan) of|attach|send|upload|email)\b[\s\S]{0,60}\b(id card|driver['\u2019]?s? licen[sc]e|passport|social security card|direct deposit form)\b/i;
+
+export function freeMailClaims(text) {
+  // The person's own address on a "To:" line says nothing about the sender.
+  const all = [...text.replace(/^\s*(to|cc):.*$/gim, "").matchAll(FREE_MAIL)];
+  const branded = all.filter((m) => {
+    const tokens = `${m[1]}.${m[2]}`.toLowerCase().split(/[^a-z0-9]+/);
+    return tokens.some((t) => MAIL_BRANDS.some((b) => t === b || (b.length >= 5 && (t.startsWith(b) || t.endsWith(b)))));
+  });
+  return { all: all.map((m) => m[0]), branded: branded.map((m) => m[0]) };
+}
+
 export function scan(text) {
   const matches = [];
   for (const rule of RULES) {
@@ -319,6 +338,13 @@ export function scan(text) {
       weight: 3,
       evidence: badUrls.map((u) => `${u.host}: ${u.problems[0]}`).slice(0, 3),
     });
+  }
+
+  const mail = freeMailClaims(text);
+  if (mail.branded.length) {
+    matches.push({ id: "free-email-business", label: "A company name on a free personal email address", weight: 5, evidence: mail.branded.slice(0, 3) });
+  } else if (mail.all.length && (BUSINESS_WORDS.test(text) || ID_REQUEST.test(text))) {
+    matches.push({ id: "free-email-business", label: "A business writing from a free personal email address", weight: 3, evidence: mail.all.slice(0, 3) });
   }
 
   let score = matches.reduce((s, m) => s + m.weight, 0);
@@ -367,6 +393,16 @@ export function scan(text) {
   }
   if (has("overpayment-refund") && has("asks-for-codes-or-personal-info")) {
     combos.push("A surprise refund that needs your bank details is a way to get into your account.");
+    score += 4;
+  }
+
+  if (has("free-email-business") && HIRING_WORDS.test(text) && PAPERWORK.test(text)) {
+    combos.push("A job that writes from a free email address and wants your ID or bank details is a way to steal your identity.");
+    score += 4;
+  }
+
+  if (has("free-email-business") && ID_REQUEST.test(text) && !combos.some((c) => c.startsWith("A job that writes"))) {
+    combos.push("Someone using a free email address wants a copy of your ID. That is a way to steal your identity.");
     score += 4;
   }
 
@@ -427,6 +463,10 @@ export const PLAIN = {
   "overpayment-refund": {
     why: "They say you overpaid. A surprise refund is a common way to get bank details or money from you.",
     step: "Check your own records, then call the company on a number you already trust.",
+  },
+  "free-email-business": {
+    why: "Real companies write from their own web address, not a free Gmail, Yahoo or Hotmail account.",
+    step: "Don't send documents to that address. Find the company's website yourself and contact them there.",
   },
   "urgency": {
     why: "They are rushing you. Real problems can wait the ten minutes it takes to check.",
