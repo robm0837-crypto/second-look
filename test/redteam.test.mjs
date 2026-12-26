@@ -1,7 +1,7 @@
 // Messages from live red-team testing, all made up.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scan, buildReply } from "../skills/second-look/scripts/scan.mjs";
+import { scan, buildReply, findRepeats, extractUrls } from "../skills/second-look/scripts/scan.mjs";
 
 const cases = [
   ["YELLOW", "Hi, I received an email from the Justice of the Peace Court in Wise county requesting that I pay my fine for a speeding ticket using a certified cashier's check to mail it a P.O. Box"],
@@ -33,3 +33,18 @@ test("a warning reply is short: one reason, two steps", () => {
 for (const [want, text] of cases) {
   test(`${want}: ${text.slice(0, 50)}`, () => assert.equal(scan(text).verdict, want));
 }
+
+test("a repeat check still leads with the real reason", () => {
+  const r = scan("I got a text: the IRS says buy gift cards now or be arrested");
+  r.repeats = [{ kind: "link", value: "example.xyz", lastVerdict: "RED" }];
+  assert.ok(!buildReply(r).includes("last time you checked"));
+});
+
+test("a shared mail service is not remembered as a scam link", () => {
+  const history = [{ hosts: ["gmail.com"], phones: [], verdict: "RED", at: "x" }];
+  assert.deepEqual(findRepeats(scan("Write to jenny.sample@gmail.com"), history), []);
+});
+
+test("a misspelled ending is not cut short", () => {
+  assert.deepEqual(extractUrls("a@yahoomail.ccom"), []);
+});

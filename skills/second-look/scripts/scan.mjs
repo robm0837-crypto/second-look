@@ -247,7 +247,7 @@ const RISKY_TLDS = [
 // ---------------------------------------------------------------------------
 
 export function extractUrls(text) {
-  const re = /\b((?:https?:\/\/|www\.)[^\s<>"')]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|us|gov|info|xyz|top|icu|click|buzz|live|shop|online|site|vip|cc|tk|ml|ga|cf|gq|ly|co|io|me|rest|cfd|sbs)(?:\/[^\s<>"')]*)?)/gi;
+  const re = /\b((?:https?:\/\/|www\.)[^\s<>"')]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|us|gov|info|xyz|top|icu|click|buzz|live|shop|online|site|vip|cc|tk|ml|ga|cf|gq|ly|co|io|me|rest|cfd|sbs)(?![a-z0-9])(?:\/[^\s<>"')]*)?)/gi;
   const out = new Set();
   for (const m of text.matchAll(re)) out.add(m[1].replace(/[.,;:!?]+$/, ""));
   return [...out];
@@ -559,11 +559,11 @@ export function buildReply(result, notes = {}) {
     return lines.join("\n");
   }
   const reasons = [];
+  for (const c of result.combos) if (!c.startsWith("This number or link")) reasons.push(c);
+  for (const id of ids) if (PLAIN[id]) reasons.push(PLAIN[id].why);
   for (const r of result.repeats || []) {
     if (r.lastVerdict === "RED") reasons.push(`This same ${r.kind === "phone" ? "number" : "link"} (${r.value}) was a scam the last time you checked it too.`);
   }
-  for (const c of result.combos) if (!c.startsWith("This number or link")) reasons.push(c);
-  for (const id of ids) if (PLAIN[id]) reasons.push(PLAIN[id].why);
   lines.push("Why:");
   for (const r of [...new Set(reasons)].slice(0, 1)) lines.push(`• ${r}`);
   lines.push("");
@@ -611,6 +611,8 @@ export function findRepeats(result, history) {
     if (seen.length) repeats.push({ kind: "phone", value: phone, times: seen.length, lastVerdict: seen.at(-1).verdict, lastSeen: seen.at(-1).at });
   }
   for (const host of hosts) {
+    const bare = host.replace(/^www\./, "");
+    if (OFFICIAL.has(bare) || /^(gmail|yahoo|yahoomail|hotmail|aol|proton|protonmail|gmx)\.(com|net|me|co\.uk)$/.test(bare)) continue;
     const seen = history.filter((h) => (h.hosts || []).includes(host));
     if (seen.length) repeats.push({ kind: "link", value: host, times: seen.length, lastVerdict: seen.at(-1).verdict, lastSeen: seen.at(-1).at });
   }
