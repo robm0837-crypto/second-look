@@ -300,9 +300,9 @@ export function extractPhones(text) {
 }
 
 // A company writing from a free personal mailbox (name@gmail.com) is a common tell.
-const FREE_MAIL = /\b([a-z0-9._%+-]+)@((?:[a-z0-9-]+\.)*)(gmail|gmai|gmial|gnail|yahoomail|yahoo|yaho|hotmail|hotmai|outlook|aol|icloud|protonmail|proton|gmx)(?:-[a-z]+)?\.[a-z]{2,6}(?:\.[a-z]{2})?\b/gi;
+const FREE_MAIL = /\b([a-z0-9._%+-]+)@((?:[a-z0-9-]+\.)*)(gmail|gmai|gmial|gnail|yahoomail|yahoo|yaho|hotmail|hotmai|hitmail|outlook|aol|icloud|protonmail|proton|gmx)(?:-[a-z]+)?\.[a-z]{2,6}(?:\.[a-z]{2})?\b/gi;
 // Misspelled mail companies and endings that imitate ".com".
-const LOOKALIKE_MAIL = /@(?:[a-z0-9-]+\.)*(?:(?:gmai|gmial|gnail|yaho|hotmai)\.[a-z]{2,6}|(?:gmail|yahoo|yahoomail|hotmail|outlook|aol)(?:-[a-z]+\.[a-z]{2,6}|\.(?:ccom|comm|con|cm|om|cc)))\b/i;
+const LOOKALIKE_MAIL = /@(?:[a-z0-9-]+\.)*(?:(?:gmai|gmial|gnail|yaho|hotmai|hitmail)\.[a-z]{2,6}|(?:gmail|yahoo|yahoomail|hotmail|outlook|aol)(?:-[a-z]+\.[a-z]{2,6}|\.(?:ccom|comm|con|cm|om|cc)))\b/i;
 const MAIL_BRANDS = [...BRANDS, "experian", "equifax", "transunion"].filter((b) => !["apple", "chase", "citi"].includes(b));
 const BUSINESS_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview|department|company|official|invoice|billing|breach notice)\b/i;
 const HIRING_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview)\b/i;
@@ -565,7 +565,7 @@ export function buildReply(result, notes = {}) {
   for (const c of result.combos) if (!c.startsWith("This number or link")) reasons.push(c);
   for (const id of ids) if (PLAIN[id]) reasons.push(PLAIN[id].why);
   lines.push("Why:");
-  for (const r of [...new Set(reasons)].slice(0, 3)) lines.push(`• ${r}`);
+  for (const r of [...new Set(reasons)].slice(0, 1)) lines.push(`• ${r}`);
   lines.push("");
   lines.push("What to do now:");
   const steps = [];
@@ -573,12 +573,12 @@ export function buildReply(result, notes = {}) {
     ? "Don't reply, call back, or tap any link in it."
     : "Don't reply, call back, or tap any link until you've checked.");
   for (const id of ids) if (PLAIN[id]) steps.push(PLAIN[id].step);
-  [...new Set(steps)].slice(0, 3).forEach((s, i) => lines.push(`${i + 1}. ${s}`));
+  [...new Set(steps)].slice(0, 2).forEach((s, i) => lines.push(`${i + 1}. ${s}`));
   const note = ids.map((id) => notes[id]).find(Boolean);
   if (note) { lines.push(""); lines.push(`👮 ${note}`); }
   if (result.verdict === "RED") {
     lines.push("");
-    lines.push("If you already paid or gave information, tell me. I'll help with what to do next.");
+    lines.push("Already paid or shared something? Tell me.");
   }
   return lines.join("\n");
 }

@@ -73,7 +73,7 @@ Use it whenever the person:
    🔴 This is a SCAM.            (or 🟡 BE CAREFUL. / 🟢 This looks OK.)
 
    Why:
-   • <one plain sentence per red flag, at most 3>
+   • <one plain sentence: the biggest red flag>
 
    What to do now:
    1. <one action>

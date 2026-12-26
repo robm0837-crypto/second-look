@@ -1,7 +1,7 @@
 // Messages from live red-team testing, all made up.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scan } from "../skills/second-look/scripts/scan.mjs";
+import { scan, buildReply } from "../skills/second-look/scripts/scan.mjs";
 
 const cases = [
   ["YELLOW", "Hi, I received an email from the Justice of the Peace Court in Wise county requesting that I pay my fine for a speeding ticket using a certified cashier's check to mail it a P.O. Box"],
@@ -21,7 +21,14 @@ const cases = [
   ["RED", "I got an email from a person who claimed to represent Acme Bio with company logo and an email address of AcmeBio@yahoomail.com"],
   ["RED", "Write me back at sam.sample@gmai.com"],
   ["GREEN", "My new address is jenny.sample@yahoo.co.uk, write when you can."],
+  ["RED", "Write me back at sam.sample@hitmail.com"],
 ];
+
+test("a warning reply is short: one reason, two steps", () => {
+  const reply = buildReply(scan("I got a text: the IRS says buy gift cards now or be arrested"));
+  assert.equal(reply.split("\n").filter((l) => l.startsWith("•")).length, 1);
+  assert.equal(reply.split("\n").filter((l) => /^\d\./.test(l)).length, 2);
+});
 
 for (const [want, text] of cases) {
   test(`${want}: ${text.slice(0, 50)}`, () => assert.equal(scan(text).verdict, want));
