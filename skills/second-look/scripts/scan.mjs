@@ -27,6 +27,7 @@ export const RULES = [
     weight: 5,
     patterns: [
       /\bgift ?cards?\b/i,
+      /\b(pre-?paid|green ?dot)\b[^.?!]{0,15}\bcards?\b|\bmoneypak\b/i,
       /\b(google ?play|apple|itunes|steam|target|walmart|amazon|ebay|vanilla)\s+(gift\s+)?cards?\b/i,
       /\b(scratch|read me) (off )?the (numbers|code)s?\b/i,
     ],
@@ -66,6 +67,7 @@ export const RULES = [
       /\b(fbi|dea|u\.?s\.? marshals?|federal agent|homeland security|border patrol|interpol)\b/i,
       /\b(clerk of (the )?court|district court|magistrate)\b/i,
       /\bbadge (number|#)\b/i,
+      /\bjustice of the peace\b/i,
     ],
   },
   {
@@ -110,6 +112,18 @@ export const RULES = [
     ],
   },
   {
+    id: "certified-funds",
+    label: "Asks for a cashier's check or money order",
+    weight: 1,
+    patterns: [/\bcashier'?s ch(eck|eque)\b|\bcertified (check|funds)\b|\bmoney order\b/i],
+  },
+  {
+    id: "overpayment-refund",
+    label: "Says you overpaid and offers a refund",
+    weight: 3,
+    patterns: [/\byou (have |'ve )?over-?paid\b|\boverpayment\b/i],
+  },
+  {
     id: "urgency",
     label: "Pressure to act right now",
     weight: 2,
@@ -144,6 +158,7 @@ export const RULES = [
     weight: 3,
     patterns: [
       /\bfraud (department|team|alert)\b/i,
+      /\bbank\b[^.?!]{0,60}\b(had been|has been|was|got) (hacked|compromised|breached)\b/i,
       /\bsuspicious (activity|charges?|transactions?) (on|in|with) your (bank |checking |savings )?(account|card)\b/i,
       /\b(move|transfer) (your )?(money|funds|savings) (to|into) (a )?(safe|secure|new|protected) account\b/i,
       /\bverify (your )?(bank )?(account|card)\b/i,
@@ -157,6 +172,7 @@ export const RULES = [
     weight: 4,
     patterns: [
       /\b(verification|security|one[- ]time|6[- ]digit) code\b/i,
+      /\b(give|send|text|provide|tell|read|reply with)\b[^.?!]{0,30}\bbank(ing)? (details|info(rmation)?)\b/i,
       /\b(read|give|tell) me the code\b|\bcode (we|i) (just )?(sent|texted)\b/i,
       /\b(give|send|provide|confirm|tell|read|need|enter|verify|reply with|including)\b[^.?!]{0,40}\b(pin|password|passcode|social security number|ssn|account number|routing number)\b/i,
     ],
@@ -344,6 +360,16 @@ export function scan(text) {
     score += 4;
   }
 
+  const byPhone = /\b(phone call|telephone call|called me|got a call)\b/i.test(text);
+  if (has("law-enforcement-impersonation") && has("certified-funds") && byPhone) {
+    combos.push("Police and courts don't phone you to collect a fine. Hang up and call the court yourself.");
+    score += 4;
+  }
+  if (has("overpayment-refund") && has("asks-for-codes-or-personal-info")) {
+    combos.push("A surprise refund that needs your bank details is a way to get into your account.");
+    score += 4;
+  }
+
   const verdict = score >= 7 || matches.some((m) => m.weight >= 5) ? "RED" : score >= 3 ? "YELLOW" : "GREEN";
 
   return {
@@ -393,6 +419,14 @@ export const PLAIN = {
   "secrecy": {
     why: "They told you to keep it secret or stay on the line. Real officials never stop you from talking to your family or bank.",
     step: "Tell someone you trust about this right away.",
+  },
+  "certified-funds": {
+    why: "They ask for a cashier's check or money order. Once it is cashed, that money is very hard to get back.",
+    step: "Look up the court or company's number yourself and ask if you really owe this and where to pay.",
+  },
+  "overpayment-refund": {
+    why: "They say you overpaid. A surprise refund is a common way to get bank details or money from you.",
+    step: "Check your own records, then call the company on a number you already trust.",
   },
   "urgency": {
     why: "They are rushing you. Real problems can wait the ten minutes it takes to check.",

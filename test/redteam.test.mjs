@@ -1,0 +1,18 @@
+// Messages from live red-team testing, all made up.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { scan } from "../skills/second-look/scripts/scan.mjs";
+
+const cases = [
+  ["YELLOW", "Hi, I received an email from the Justice of the Peace Court in Wise county requesting that I pay my fine for a speeding ticket using a certified cashier's check to mail it a P.O. Box"],
+  ["RED", "I got a telephone call from Deputy Beauford at Simpkins County here in arizona that requested that I pay my speeding ticket fine by certified cashier's check and attach it to an email address provided by Deputy Beauford"],
+  ["RED", "Hello, I got this email from a person saying they were connected to my bank and that it had been hacked by unknown persons and wanted me to give them my bank details via a chatbot on the bank website"],
+  ["RED", "Hi, it's Pat at the library. You overpaid your late fee. Text me back your bank details and I'll send the refund."],
+  ["RED", "Hi, it's Pat from the library. I'm stuck in a meeting. Could you pick up a couple of Visa prepaid cards for our book drive and send me photos of the backs?"],
+  ["RED", "Hi, this is Pat from the library. We switched banks, so please send your 5 dollar late fee by Zelle today."],
+  ["GREEN", "FINAL NOTICE from Maple Street Library: your book 'Gardening in Texas' is due today. Please renew or return it right away to avoid a 50 cent late fee. Stop by the front desk. Thank you!"],
+];
+
+for (const [want, text] of cases) {
+  test(`${want}: ${text.slice(0, 50)}`, () => assert.equal(scan(text).verdict, want));
+}

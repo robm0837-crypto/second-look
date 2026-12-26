@@ -110,6 +110,27 @@ through it. Real officials never forbid you from talking to your family or bank.
 **Officer's note:** [DRAFT] Secrecy is the scammer's best friend. The fastest way
 to beat them is to tell someone.
 
+## certified-funds
+**What it means:** Cashier's checks and money orders are real ways to pay some
+courts, but once cashed the money is very hard to get back. A surprise message
+telling you where to send one needs checking first.
+
+**What to do:**
+1. Look up the court or company's number yourself, not from the message.
+2. Ask if you really owe it and where payment should go.
+
+**Officer's note:** [DRAFT]
+
+## overpayment-refund
+**What it means:** "You overpaid, we'll send it back" is used to get your bank
+details, or to get you to send money back for a payment that never cleared.
+
+**What to do:**
+1. Check your own records.
+2. Call the company on a number you already trust.
+
+**Officer's note:** [DRAFT]
+
 ## urgency
 **What it means:** Rushing you is a trick to keep you from thinking clearly or
 checking. Real problems can wait the ten minutes it takes to make a phone call.
