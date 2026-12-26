@@ -17,6 +17,10 @@ const cases = [
   ["GREEN", "Grandma, send the picnic photos to jenny.sample@gmail.com when you can. Love you!"],
   ["RED", "From: Sam Sample <sam.sample88@gmail.com> Here is the password. You are also to attach the front and back of any Current ID Card or Driver\u2019s License"],
   ["GREEN", "From: desk@maplestreetlibrary.org\nTo: pat.sample@gmail.com\nYour interview room booking is confirmed."],
+  ["RED", "I got an email from a person who claimed to represent Acme Bio with company logo and an email address of AcmeBio@yahoomail.ccom"],
+  ["RED", "I got an email from a person who claimed to represent Acme Bio with company logo and an email address of AcmeBio@yahoomail.com"],
+  ["RED", "Write me back at sam.sample@gmai.com"],
+  ["GREEN", "My new address is jenny.sample@yahoo.co.uk, write when you can."],
 ];
 
 for (const [want, text] of cases) {

@@ -300,7 +300,9 @@ export function extractPhones(text) {
 }
 
 // A company writing from a free personal mailbox (name@gmail.com) is a common tell.
-const FREE_MAIL = /\b([a-z0-9._%+-]+)@((?:[a-z0-9-]+\.)*)(gmail|yahoo|hotmail|outlook|aol|icloud|proton|protonmail|gmx)\.(?:com|me|net)\b/gi;
+const FREE_MAIL = /\b([a-z0-9._%+-]+)@((?:[a-z0-9-]+\.)*)(gmail|gmai|gmial|gnail|yahoomail|yahoo|yaho|hotmail|hotmai|outlook|aol|icloud|protonmail|proton|gmx)(?:-[a-z]+)?\.[a-z]{2,6}(?:\.[a-z]{2})?\b/gi;
+// Misspelled mail companies and endings that imitate ".com".
+const LOOKALIKE_MAIL = /@(?:[a-z0-9-]+\.)*(?:(?:gmai|gmial|gnail|yaho|hotmai)\.[a-z]{2,6}|(?:gmail|yahoo|yahoomail|hotmail|outlook|aol)(?:-[a-z]+\.[a-z]{2,6}|\.(?:ccom|comm|con|cm|om|cc)))\b/i;
 const MAIL_BRANDS = [...BRANDS, "experian", "equifax", "transunion"].filter((b) => !["apple", "chase", "citi"].includes(b));
 const BUSINESS_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview|department|company|official|invoice|billing|breach notice)\b/i;
 const HIRING_WORDS = /\b(hiring|recruit(er|ing|ment)|human resources|offer letter|job offer|employment|onboarding|interview)\b/i;
@@ -341,7 +343,10 @@ export function scan(text) {
   }
 
   const mail = freeMailClaims(text);
-  if (mail.branded.length) {
+  const lookalike = mail.all.filter((a) => LOOKALIKE_MAIL.test(a));
+  if (lookalike.length) {
+    matches.push({ id: "free-email-business", label: "A look-alike email address", weight: 5, evidence: lookalike.slice(0, 3) });
+  } else if (mail.branded.length) {
     matches.push({ id: "free-email-business", label: "A company name on a free personal email address", weight: 5, evidence: mail.branded.slice(0, 3) });
   } else if (mail.all.length && (BUSINESS_WORDS.test(text) || ID_REQUEST.test(text))) {
     matches.push({ id: "free-email-business", label: "A business writing from a free personal email address", weight: 3, evidence: mail.all.slice(0, 3) });
@@ -406,6 +411,11 @@ export function scan(text) {
     score += 4;
   }
 
+  if (has("free-email-business") && /\b(represent(s|ed|ing|ative)?|on behalf of)\b/i.test(text)) {
+    combos.push("Someone claiming to speak for a company from a free or look-alike email address is a classic impersonation.");
+    score += 4;
+  }
+
   const verdict = score >= 7 || matches.some((m) => m.weight >= 5) ? "RED" : score >= 3 ? "YELLOW" : "GREEN";
 
   return {
@@ -465,7 +475,7 @@ export const PLAIN = {
     step: "Check your own records, then call the company on a number you already trust.",
   },
   "free-email-business": {
-    why: "Real companies write from their own web address, not a free Gmail, Yahoo or Hotmail account.",
+    why: "Real companies write from their own web address, not a free Gmail, Yahoo or Hotmail account or a look-alike of one.",
     step: "Don't send documents to that address. Find the company's website yourself and contact them there.",
   },
   "urgency": {

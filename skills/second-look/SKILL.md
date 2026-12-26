@@ -59,7 +59,10 @@ Use it whenever the person:
    secrecy or a code), raise it to YELLOW or RED and say why. If it says RED
    only because of one word used innocently, you may lower it, and say why.
 
-6. **Reply.** The scanner's JSON has a `reply` field: a finished, plain-language
+6. **Reply.** Your message is the answer and nothing else. Never tell the
+   person what you are checking, what the scanner returned, or that you changed
+   the colour. Start with the 🔴/🟡/🟢 headline.
+   The scanner's JSON has a `reply` field: a finished, plain-language
    answer in the right format (🔴/🟡/🟢 headline, "Why:", "What to do now:").
    Send that text to the person **exactly as written**. Do not add headings
    like "Analysis", "Verdict" or "Indicators", and do not use jargon.
