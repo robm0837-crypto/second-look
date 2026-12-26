@@ -124,6 +124,14 @@ export const RULES = [
     patterns: [/\byou (have |'ve )?over-?paid\b|\boverpayment\b/i],
   },
   {
+    id: "dead-callback",
+    label: "The number that called does not work when called back",
+    weight: 4,
+    patterns: [
+      /\b(call(ed|ing)?|callback|caller)\b[\s\S]{0,100}\b(not (a )?(working|valid) number|not in service|(has been |was |is )?disconnected|number (does not|doesn'?t) work)\b/i,
+    ],
+  },
+  {
     id: "urgency",
     label: "Pressure to act right now",
     weight: 2,
@@ -158,6 +166,7 @@ export const RULES = [
     weight: 3,
     patterns: [
       /\bfraud (department|team|alert)\b/i,
+      /\bmy (bank )?account (had been|has been|was|got|is) (hacked|compromised|breached)\b/i,
       /\bbank\b[^.?!]{0,60}\b(had been|has been|was|got) (hacked|compromised|breached)\b/i,
       /\bsuspicious (activity|charges?|transactions?) (on|in|with) your (bank |checking |savings )?(account|card)\b/i,
       /\b(move|transfer) (your )?(money|funds|savings) (to|into) (a )?(safe|secure|new|protected) account\b/i,
@@ -172,7 +181,7 @@ export const RULES = [
     weight: 4,
     patterns: [
       /\b(verification|security|one[- ]time|6[- ]digit) code\b/i,
-      /\b(give|send|text|provide|tell|read|reply with)\b[^.?!]{0,30}\bbank(ing)? (details|info(rmation)?)\b/i,
+      /\b(give|send|text|e-?mail|call( in)?( with)?|share|confirm|verify|provide|tell|read|reply with)\b[^.?!]{0,30}\bbank(ing)? (details|info(rmation)?)\b/i,
       /\b(read|give|tell) me the code\b|\bcode (we|i) (just )?(sent|texted)\b/i,
       /\b(give|send|provide|confirm|tell|read|need|enter|verify|reply with|including)\b[^.?!]{0,40}\b(pin|password|passcode|social security number|ssn|account number|routing number)\b/i,
     ],
@@ -477,6 +486,10 @@ export const PLAIN = {
   "free-email-business": {
     why: "Real companies write from their own web address, not a free Gmail, Yahoo or Hotmail account or a look-alike of one.",
     step: "Don't send documents to that address. Find the company's website yourself and contact them there.",
+  },
+  "dead-callback": {
+    why: "The number doesn't work when you call back. Scammers can fake caller ID, even to show your own area code.",
+    step: "Don't call it back again. Let numbers you don't know go to voicemail.",
   },
   "urgency": {
     why: "They are rushing you. Real problems can wait the ten minutes it takes to check.",

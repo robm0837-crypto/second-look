@@ -142,6 +142,17 @@ strong warning sign.
 
 **Officer's note:** [DRAFT]
 
+## dead-callback
+**What it means:** Scammers can fake the number that shows on your phone,
+including your own area code. A number that doesn't work on callback is a
+strong sign it was faked.
+
+**What to do:**
+1. Don't keep calling it back.
+2. Let numbers you don't know go to voicemail.
+
+**Officer's note:** [DRAFT]
+
 ## urgency
 **What it means:** Rushing you is a trick to keep you from thinking clearly or
 checking. Real problems can wait the ten minutes it takes to make a phone call.

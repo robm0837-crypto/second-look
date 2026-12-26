@@ -22,6 +22,10 @@ const cases = [
   ["RED", "Write me back at sam.sample@gmai.com"],
   ["GREEN", "My new address is jenny.sample@yahoo.co.uk, write when you can."],
   ["RED", "Write me back at sam.sample@hitmail.com"],
+  ["RED", "Someone saying they were with my bank asked me to email my bank info because my account had been hacked. Legend_employee@legendbank.io"],
+  ["RED", "My account was hacked they said, and to text my bank info to 940-555-0100"],
+  ["YELLOW", "I got a call from a local number and when I called back it said this is not a working number"],
+  ["GREEN", "My old phone line was disconnected, here is my new one."],
 ];
 
 test("a warning reply is short: one reason, two steps", () => {
