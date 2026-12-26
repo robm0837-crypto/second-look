@@ -1,0 +1,6 @@
+{
+  "id": "second-look-check",
+  "name": "Second Look: proof the scanner ran",
+  "activation": { "onStartup": true },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

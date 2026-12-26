@@ -188,3 +188,24 @@ npm test
 ## License
 
 MIT
+
+## Proof the scanner ran
+
+The model can say it ran the scanner when it did not. The `plugin/` folder is a
+small OpenClaw plugin that checks in code before a reply goes out:
+
+- No scan seen: a "looks OK" reply is replaced, and a warning is labelled as unscanned.
+- Scan seen: the reply may not be milder than the scanner's verdict.
+
+Install, from this folder:
+
+    openclaw plugins install --link ./plugin --force --accept-capabilities
+    openclaw plugins enable second-look-check
+    openclaw config set plugins.entries.second-look-check.hooks.allowConversationAccess true
+
+Then in `openclaw.json`, turn streaming off so no unchecked draft is shown:
+
+    channels: { telegram: { streaming: { mode: "off" } } }
+
+Test it: take away the scanner's permission and send a scam text. You should see
+"My scam scanner did NOT run".

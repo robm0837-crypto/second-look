@@ -1,0 +1,6 @@
+{
+  "name": "second-look-check",
+  "version": "1.0.0",
+  "type": "module",
+  "openclaw": { "extensions": ["./index.js"] }
+}

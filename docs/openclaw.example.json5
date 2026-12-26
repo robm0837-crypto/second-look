@@ -10,8 +10,8 @@
       dmPolicy: "pairing",
       // No logo cards under links in answers.
       linkPreview: false,
-      // Default "progress" shows a status line while the check runs, then
-      // sends the answer as one normal message. Good for the demo video.
+      // Send only the finished answer, so no unchecked draft is ever shown.
+      streaming: { mode: "off" },
     },
   },
 }

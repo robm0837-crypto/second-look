@@ -56,8 +56,9 @@ Use it whenever the person:
 
 5. **Use your judgment.** The scanner is a checklist, not the final word. If it
    says GREEN but the story has a classic scam shape (a stranger wants money,
-   secrecy or a code), raise it to YELLOW or RED and say why. If it says RED
-   only because of one word used innocently, you may lower it, and say why.
+   secrecy or a code), raise it to YELLOW or RED and say why. Never lower the
+   scanner's verdict. If you think it is wrong, keep it and tell the person how
+   to check with a number they already trust.
 
 6. **Reply.** The scanner's JSON has a `reply` field: a finished, plain-language
    answer in the right format (🔴/🟡/🟢 headline, "Why:", "What to do now:").
